@@ -6,6 +6,7 @@ CHANNEL_USERNAME = "@MILANO_OFFICIEL"
 CHANNEL_URL = "https://t.me/MILANO_OFFICIEL"
 ADMIN_USERNAME = "@Milanovcx"
 ADMIN_URL = "https://t.me/Milanovcx"
+START_IMAGE = "start.png"  # ضع الصورة في نفس مجلد الكود بهذا الاسم
 
 bot = telebot.TeleBot(BOT_TOKEN)
 
@@ -97,6 +98,21 @@ PHONE_FIXES = {
 }
 
 
+def send_welcome(chat_id: int):
+    try:
+        with open(START_IMAGE, "rb") as photo:
+            bot.send_photo(chat_id, photo)
+    except FileNotFoundError:
+        pass
+
+    bot.send_message(
+        chat_id,
+        WELCOME_TEXT,
+        parse_mode="HTML",
+        reply_markup=main_menu_keyboard(),
+    )
+
+
 @bot.message_handler(commands=["start"])
 def handle_start(message):
     if not is_subscribed(message.from_user.id):
@@ -108,12 +124,7 @@ def handle_start(message):
         )
         return
 
-    bot.send_message(
-        message.chat.id,
-        WELCOME_TEXT,
-        parse_mode="HTML",
-        reply_markup=main_menu_keyboard(),
-    )
+    send_welcome(message.chat.id)
 
 
 @bot.callback_query_handler(func=lambda call: True)
@@ -121,13 +132,8 @@ def handle_callbacks(call):
     if call.data == "check_sub":
         if is_subscribed(call.from_user.id):
             bot.answer_callback_query(call.id, "تم التحقق من الاشتراك بنجاح ✅")
-            bot.edit_message_text(
-                WELCOME_TEXT,
-                chat_id=call.message.chat.id,
-                message_id=call.message.message_id,
-                parse_mode="HTML",
-                reply_markup=main_menu_keyboard(),
-            )
+            bot.delete_message(call.message.chat.id, call.message.message_id)
+            send_welcome(call.message.chat.id)
         else:
             bot.answer_callback_query(
                 call.id,
