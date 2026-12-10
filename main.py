@@ -1,12 +1,14 @@
 import telebot
 from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton
 
-BOT_TOKEN = "8883896005:AAFMQfV5MjQLyh-bdTVYAAzzIaibzrWsGLE"
+BOT_TOKEN = "YOUR_BOT_TOKEN_HERE"
 CHANNEL_USERNAME = "@MILANO_OFFICIEL"
 CHANNEL_URL = "https://t.me/MILANO_OFFICIEL"
 ADMIN_USERNAME = "@Milanovcx"
 ADMIN_URL = "https://t.me/Milanovcx"
-START_IMAGE = "start.png"  # ضع الصورة في نفس مجلد الكود بهذا الاسم
+SUPPORT_USERNAME = "@kamatchou_officiel"
+SUPPORT_URL = "https://t.me/kamatchou_officiel"
+START_IMAGE = "start.png"
 
 bot = telebot.TeleBot(BOT_TOKEN)
 
@@ -24,6 +26,11 @@ WELCOME_TEXT = (
 CONTACT_TEXT = (
     "\n\nتواصل معي في هذا حساب ابعتلي رسالة سوف يتم رد عليك في أقرب وقت ✅\n"
     f"يوزر حساب {ADMIN_USERNAME}"
+)
+
+SUPPORT_CONTACT_TEXT = (
+    "\n\nتواصل مع هذا الحساب لحل مشكلتك وسيتم الرد عليك في أقرب وقت ✅\n"
+    f"يوزر حساب {SUPPORT_USERNAME}"
 )
 
 
@@ -91,10 +98,10 @@ FF_ITEMS = {
 }
 
 PHONE_FIXES = {
-    "fix_root": "<b>حل عدم تثبيت روت في هاتف 🛑</b>\n\nاكتب هنا خطوات حل مشكلة الروت.",
-    "fix_hack": "<b>حل عدم اشتغال هكر في هاتف 🛑</b>\n\nاكتب هنا خطوات حل مشكلة التشغيل.",
-    "fix_vpn": "<b>حل عدم اشتغال VPN بشكل صحيح 🛑</b>\n\nاكتب هنا خطوات حل مشكلة الـ VPN.",
-    "fix_crash": "<b>حل مشكلة خروج تلقائي من لعبة 🛑</b>\n\nاكتب هنا خطوات حل مشكلة الخروج التلقائي.",
+    "fix_root": "<b>حل عدم تثبيت روت في هاتف 🛑</b>",
+    "fix_hack": "<b>حل عدم اشتغال هكر في هاتف 🛑</b>",
+    "fix_vpn": "<b>حل عدم اشتغال VPN بشكل صحيح 🛑</b>",
+    "fix_crash": "<b>حل مشكلة خروج تلقائي من لعبة 🛑</b>",
 }
 
 
@@ -187,11 +194,12 @@ def handle_callbacks(call):
     elif call.data in PHONE_FIXES:
         markup = InlineKeyboardMarkup(row_width=1)
         markup.add(
+            InlineKeyboardButton("💬 مراسلة الدعم الفني مباشرة", url=SUPPORT_URL),
             InlineKeyboardButton("🔙 رجوع لمشاكل الهاتف", callback_data="menu_phone"),
             InlineKeyboardButton("🏠 القائمة الرئيسية", callback_data="back_main"),
         )
         bot.edit_message_text(
-            PHONE_FIXES[call.data],
+            PHONE_FIXES[call.data] + SUPPORT_CONTACT_TEXT,
             chat_id=call.message.chat.id,
             message_id=call.message.message_id,
             parse_mode="HTML",
