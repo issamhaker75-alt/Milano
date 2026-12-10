@@ -1,24 +1,32 @@
 import telebot
 from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton
 
-# ضع توكن البوت هنا من BotFather
 BOT_TOKEN = "8883896005:AAFMQfV5MjQLyh-bdTVYAAzzIaibzrWsGLE"
 CHANNEL_USERNAME = "@MILANO_OFFICIEL"
 CHANNEL_URL = "https://t.me/MILANO_OFFICIEL"
+ADMIN_USERNAME = "@Milanovcx"
+ADMIN_URL = "https://t.me/Milanovcx"
 
 bot = telebot.TeleBot(BOT_TOKEN)
 
 WELCOME_TEXT = (
-    "مرحبا بكم في متجر MILANO VIP 🛑👑\n\n"
-    "هذا البوت ليس مجرد بوت عادي بل بوت يبيع هكرات ويشرح اي مشكله تعاني منها "
-    "من الهاتف او من هكر في اللعبه التي تستخدمه بوت مفتوح 24 ساعه اعلى 24 ساعه "
-    "ما عليك الا استخدامه عندما تحتاجه سوف يبدا تطور البوت خطوه بخطوه او درجه بدرجه "
-    "وسوف يكون باذن الله اقوى بوت هو بوت MILANO VIP 🤫❤️‍🔥"
+    "👑 <b>مرحباً بكم في متجر MILANO VIP 🛑</b>\n\n"
+    "✨ هنا لا تتعامل مع مجرد بوت عادي، بل مع <b>منصتك المتكاملة</b> لعالم الاحتراف!\n\n"
+    "🔥 <b>لماذا MILANO VIP؟</b>\n"
+    "• متاح لخدمتك على مدار الساعة <b>24/24</b> بدون توقف.\n"
+    "• يجمع لك أقوى الملفات، الأكواد، والخدمات الحصرية بأعلى جودة.\n"
+    "• يقدم حلولاً فورية ومجربة لجميع مشاكل الهاتف واللعبة.\n"
+    "• يتطور باستمرار خطوة بخطوة ليمنحك دائماً الأفضل والأقوى.\n\n"
+    "👇 <i>اختر القسم الذي يناسبك من القائمة بالأسفل:</i>"
+)
+
+CONTACT_TEXT = (
+    "\n\nتواصل معي في هذا حساب ابعتلي رسالة سوف يتم رد عليك في أقرب وقت ✅\n"
+    f"يوزر حساب {ADMIN_USERNAME}"
 )
 
 
 def is_subscribed(user_id: int) -> bool:
-    """التحقق من اشتراك المستخدم في القناة"""
     try:
         member = bot.get_chat_member(CHANNEL_USERNAME, user_id)
         return member.status in ["member", "administrator", "creator"]
@@ -35,52 +43,67 @@ def subscription_keyboard() -> InlineKeyboardMarkup:
 
 def main_menu_keyboard() -> InlineKeyboardMarkup:
     markup = InlineKeyboardMarkup(row_width=1)
-
-    # قسم تصنيف زيت فري فاير
-    markup.add(InlineKeyboardButton("━━ 🎮 تصنيف زيت فري فاير ━━", callback_data="none"))
     markup.add(
-        InlineKeyboardButton("زيت بروت بدون باند ولا بلاك ليست مدفوع ✅", callback_data="item_brute"),
-        InlineKeyboardButton("اكواد دريب كلين 🟣 مدفوع ✅", callback_data="item_drip"),
-        InlineKeyboardButton("اكواد باتو تيم 🟠 مدفوع ✅", callback_data="item_bato"),
-        InlineKeyboardButton("اكواد ايم هاك 🔴مدفوع ✅", callback_data="item_aim"),
-        InlineKeyboardButton("ملفات بانل بصيغة sh 🔵 مجاني ☑️", callback_data="item_panel"),
-        InlineKeyboardButton("بوت مقابر 🔥☠️ مدفوع ✅", callback_data="item_maqaber"),
+        InlineKeyboardButton("🎮 قسم زيت فري فاير والأكواد (VIP) 👑", callback_data="menu_ff"),
+        InlineKeyboardButton("📱 قسم حلول مشاكل الهاتف واللعبة 🛠️", callback_data="menu_phone"),
     )
-
-    # قسم مشاكل الهاتف
-    markup.add(InlineKeyboardButton("━━ 📱 مشاكل الهاتف ⬇️ ━━", callback_data="none"))
-    markup.add(
-        InlineKeyboardButton("حل عدم تثبيت روت في هاتف 🛑", callback_data="fix_root"),
-        InlineKeyboardButton("حل عدم اشتغال هكر في هاتف 🛑", callback_data="fix_hack"),
-        InlineKeyboardButton("حل عدم اشتغال vpn بشكل صحيح 🛑", callback_data="fix_vpn"),
-        InlineKeyboardButton("حل مشكلة خروج تلقائي من لعبة 🛑", callback_data="fix_crash"),
+    markup.row(
+        InlineKeyboardButton("📢 قناة المتجر", url=CHANNEL_URL),
+        InlineKeyboardButton("💬 تواصل مع الإدارة", url=ADMIN_URL),
     )
-
     return markup
 
 
-# الردود الخاصة بكل زر (يمكنك تعديلها وإضافة الشروحات أو روابط الشراء والتواصل)
-RESPONSES = {
-    "item_brute": "زيت بروت بدون باند ولا بلاك ليست مدفوع ✅\n\nللطلب والاستفسار تواصل مع الإدارة.",
-    "item_drip": "اكواد دريب كلين 🟣 مدفوع ✅\n\nللطلب والاستفسار تواصل مع الإدارة.",
-    "item_bato": "اكواد باتو تيم 🟠 مدفوع ✅\n\nللطلب والاستفسار تواصل مع الإدارة.",
-    "item_aim": "اكواد ايم هاك 🔴مدفوع ✅\n\nللطلب والاستفسار تواصل مع الإدارة.",
-    "item_panel": "ملفات بانل بصيغة sh 🔵 مجاني ☑️\n\nأرفق هنا رابط الملف أو أرسله مباشرة للمستخدم.",
-    "item_maqaber": "بوت مقابر 🔥☠️ مدفوع ✅\n\nللطلب والاستفسار تواصل مع الإدارة.",
-    "fix_root": "حل عدم تثبيت روت في هاتف 🛑\n\nاكتب هنا خطوات حل مشكلة الروت.",
-    "fix_hack": "حل عدم اشتغال هكر في هاتف 🛑\n\nاكتب هنا خطوات حل مشكلة التشغيل.",
-    "fix_vpn": "حل عدم اشتغال vpn بشكل صحيح 🛑\n\nاكتب هنا خطوات حل مشكلة الـ VPN.",
-    "fix_crash": "حل مشكلة خروج تلقائي من لعبة 🛑\n\nاكتب هنا خطوات حل مشكلة الخروج التلقائي.",
+def ff_menu_keyboard() -> InlineKeyboardMarkup:
+    markup = InlineKeyboardMarkup(row_width=1)
+    markup.add(
+        InlineKeyboardButton("زيت بروت بدون باند ولا بلاك ليست | مدفوع ✅", callback_data="item_brute"),
+        InlineKeyboardButton("اكواد دريب كلين 🟣 | مدفوع ✅", callback_data="item_drip"),
+        InlineKeyboardButton("اكواد باتو تيم 🟠 | مدفوع ✅", callback_data="item_bato"),
+        InlineKeyboardButton("اكواد ايم هاك 🔴 | مدفوع ✅", callback_data="item_aim"),
+        InlineKeyboardButton("ملفات بانل بصيغة sh 🔵 | مجاني ☑️", callback_data="item_panel"),
+        InlineKeyboardButton("بوت مقابر 🔥☠️ | مدفوع ✅", callback_data="item_maqaber"),
+        InlineKeyboardButton("🔙 رجوع للقائمة الرئيسية", callback_data="back_main"),
+    )
+    return markup
+
+
+def phone_menu_keyboard() -> InlineKeyboardMarkup:
+    markup = InlineKeyboardMarkup(row_width=1)
+    markup.add(
+        InlineKeyboardButton("حل عدم تثبيت روت في هاتف 🛑", callback_data="fix_root"),
+        InlineKeyboardButton("حل عدم اشتغال هكر في هاتف 🛑", callback_data="fix_hack"),
+        InlineKeyboardButton("حل عدم اشتغال VPN بشكل صحيح 🛑", callback_data="fix_vpn"),
+        InlineKeyboardButton("حل مشكلة خروج تلقائي من لعبة 🛑", callback_data="fix_crash"),
+        InlineKeyboardButton("🔙 رجوع للقائمة الرئيسية", callback_data="back_main"),
+    )
+    return markup
+
+
+FF_ITEMS = {
+    "item_brute": "<b>زيت بروت بدون باند ولا بلاك ليست | مدفوع ✅</b>",
+    "item_drip": "<b>اكواد دريب كلين 🟣 | مدفوع ✅</b>",
+    "item_bato": "<b>اكواد باتو تيم 🟠 | مدفوع ✅</b>",
+    "item_aim": "<b>اكواد ايم هاك 🔴 | مدفوع ✅</b>",
+    "item_panel": "<b>ملفات بانل بصيغة sh 🔵 | مجاني ☑️</b>",
+    "item_maqaber": "<b>بوت مقابر 🔥☠️ | مدفوع ✅</b>",
+}
+
+PHONE_FIXES = {
+    "fix_root": "<b>حل عدم تثبيت روت في هاتف 🛑</b>\n\nاكتب هنا خطوات حل مشكلة الروت.",
+    "fix_hack": "<b>حل عدم اشتغال هكر في هاتف 🛑</b>\n\nاكتب هنا خطوات حل مشكلة التشغيل.",
+    "fix_vpn": "<b>حل عدم اشتغال VPN بشكل صحيح 🛑</b>\n\nاكتب هنا خطوات حل مشكلة الـ VPN.",
+    "fix_crash": "<b>حل مشكلة خروج تلقائي من لعبة 🛑</b>\n\nاكتب هنا خطوات حل مشكلة الخروج التلقائي.",
 }
 
 
 @bot.message_handler(commands=["start"])
 def handle_start(message):
-    user_id = message.from_user.id
-    if not is_subscribed(user_id):
+    if not is_subscribed(message.from_user.id):
         bot.send_message(
             message.chat.id,
-            "🔒 عذراً، يجب عليك الاشتراك في القناة أولاً لاستخدام البوت:",
+            "🔒 <b>عذراً، يجب عليك الاشتراك في القناة أولاً لاستخدام البوت:</b>",
+            parse_mode="HTML",
             reply_markup=subscription_keyboard(),
         )
         return
@@ -88,6 +111,7 @@ def handle_start(message):
     bot.send_message(
         message.chat.id,
         WELCOME_TEXT,
+        parse_mode="HTML",
         reply_markup=main_menu_keyboard(),
     )
 
@@ -101,6 +125,7 @@ def handle_callbacks(call):
                 WELCOME_TEXT,
                 chat_id=call.message.chat.id,
                 message_id=call.message.message_id,
+                parse_mode="HTML",
                 reply_markup=main_menu_keyboard(),
             )
         else:
@@ -111,32 +136,62 @@ def handle_callbacks(call):
             )
         return
 
-    if call.data == "none":
-        bot.answer_callback_query(call.id)
-        return
-
     if not is_subscribed(call.from_user.id):
         bot.answer_callback_query(call.id, "يجب الاشتراك في القناة أولاً!", show_alert=True)
         return
 
-    if call.data in RESPONSES:
-        back_markup = InlineKeyboardMarkup()
-        back_markup.add(InlineKeyboardButton("🔙 رجوع للقائمة الرئيسية", callback_data="back_main"))
+    if call.data == "menu_ff":
         bot.edit_message_text(
-            RESPONSES[call.data],
+            "🎮 <b>قسم تصنيف زيت فري فاير والأكواد</b>\n\nاختر المنتج المطلوب:",
             chat_id=call.message.chat.id,
             message_id=call.message.message_id,
-            reply_markup=back_markup,
+            parse_mode="HTML",
+            reply_markup=ff_menu_keyboard(),
+        )
+    elif call.data == "menu_phone":
+        bot.edit_message_text(
+            "📱 <b>قسم حلول مشاكل الهاتف واللعبة</b>\n\nاختر المشكلة التي تواجهك:",
+            chat_id=call.message.chat.id,
+            message_id=call.message.message_id,
+            parse_mode="HTML",
+            reply_markup=phone_menu_keyboard(),
         )
     elif call.data == "back_main":
         bot.edit_message_text(
             WELCOME_TEXT,
             chat_id=call.message.chat.id,
             message_id=call.message.message_id,
+            parse_mode="HTML",
             reply_markup=main_menu_keyboard(),
+        )
+    elif call.data in FF_ITEMS:
+        markup = InlineKeyboardMarkup(row_width=1)
+        markup.add(
+            InlineKeyboardButton("💬 مراسلة الحساب مباشرة", url=ADMIN_URL),
+            InlineKeyboardButton("🔙 رجوع لقسم فري فاير", callback_data="menu_ff"),
+            InlineKeyboardButton("🏠 القائمة الرئيسية", callback_data="back_main"),
+        )
+        bot.edit_message_text(
+            FF_ITEMS[call.data] + CONTACT_TEXT,
+            chat_id=call.message.chat.id,
+            message_id=call.message.message_id,
+            parse_mode="HTML",
+            reply_markup=markup,
+        )
+    elif call.data in PHONE_FIXES:
+        markup = InlineKeyboardMarkup(row_width=1)
+        markup.add(
+            InlineKeyboardButton("🔙 رجوع لمشاكل الهاتف", callback_data="menu_phone"),
+            InlineKeyboardButton("🏠 القائمة الرئيسية", callback_data="back_main"),
+        )
+        bot.edit_message_text(
+            PHONE_FIXES[call.data],
+            chat_id=call.message.chat.id,
+            message_id=call.message.message_id,
+            parse_mode="HTML",
+            reply_markup=markup,
         )
 
 
 print("Bot is running...")
 bot.infinity_polling()
-        
