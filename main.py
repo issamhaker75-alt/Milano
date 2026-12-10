@@ -8,6 +8,7 @@ ADMIN_USERNAME = "@Milanovcx"
 ADMIN_URL = "https://t.me/Milanovcx"
 SUPPORT_USERNAME = "@kamatchou_officiel"
 SUPPORT_URL = "https://t.me/kamatchou_officiel"
+ROOT_GUIDE_URL = "https://t.me/c/6075281616/3"
 START_IMAGE = "start.png"
 
 bot = telebot.TeleBot(BOT_TOKEN)
@@ -227,11 +228,12 @@ def handle_callbacks(call):
     elif call.data == "vip_root_guide":
         markup = InlineKeyboardMarkup(row_width=1)
         markup.add(
+            InlineKeyboardButton("📖 فتح الشرح والتطبيقين", url=ROOT_GUIDE_URL),
             InlineKeyboardButton("🔙 رجوع للتصنيف المتميز", callback_data="menu_vip"),
             InlineKeyboardButton("🏠 القائمة الرئيسية", callback_data="back_main"),
         )
         bot.edit_message_text(
-            "<b>كيفية تفعيل روت بشرح والتطبيقين ✅</b>\n\nاكتب هنا الشرح التفصيلي وضع روابط التطبيقين.",
+            f"<b>كيفية تفعيل روت بشرح والتطبيقين ✅</b>\n\nاضغط على الرابط أو الزر بالأسفل لفتح الشرح والتطبيقين:\n{ROOT_GUIDE_URL}",
             chat_id=call.message.chat.id,
             message_id=call.message.message_id,
             parse_mode="HTML",
