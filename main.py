@@ -34,6 +34,17 @@ SUPPORT_CONTACT_TEXT = (
     f"يوزر حساب {SUPPORT_USERNAME}"
 )
 
+PAYMENT_TEXT = (
+    "💰💳 <b>طرق الدفع المتوفرة في متجر MILANO VIP</b>\n\n"
+    "🇩🇿 <b>بالنسبة لدولة الجزائر:</b>\n"
+    "نستقبل طرق الدفع التالية ⬇️\n"
+    "• بريدي موب (BaridiMob / CCP) 💳\n"
+    "• شحن رصيد فليكسي (شريحة جازي / أوريدو) 📱\n\n"
+    "🌍 <b>بالنسبة لجميع البلدان الأخرى:</b>\n"
+    "• استقبال الدفع عبر <b>شحن جواهر لعبة فري فاير</b> ✅\n\n"
+    f"📩 لإتمام عملية الدفع تواصل مباشرة مع الإدارة: {ADMIN_USERNAME}"
+)
+
 
 def is_subscribed(user_id: int) -> bool:
     try:
@@ -56,6 +67,7 @@ def main_menu_keyboard() -> InlineKeyboardMarkup:
         InlineKeyboardButton("🎮 قسم زيت فري فاير والأكواد (VIP) 👑", callback_data="menu_ff"),
         InlineKeyboardButton("📱 قسم حلول مشاكل الهاتف واللعبة 🛠️", callback_data="menu_phone"),
         InlineKeyboardButton("تصنيف متميز ✨👑", callback_data="menu_vip"),
+        InlineKeyboardButton("طرق الدفع 💰💳", callback_data="menu_payment"),
     )
     markup.row(
         InlineKeyboardButton("📢 قناة المتجر", url=CHANNEL_URL),
@@ -188,6 +200,19 @@ def handle_callbacks(call):
             message_id=call.message.message_id,
             parse_mode="HTML",
             reply_markup=vip_menu_keyboard(),
+        )
+    elif call.data == "menu_payment":
+        markup = InlineKeyboardMarkup(row_width=1)
+        markup.add(
+            InlineKeyboardButton("💬 تواصل لإتمام الدفع", url=ADMIN_URL),
+            InlineKeyboardButton("🏠 القائمة الرئيسية", callback_data="back_main"),
+        )
+        bot.edit_message_text(
+            PAYMENT_TEXT,
+            chat_id=call.message.chat.id,
+            message_id=call.message.message_id,
+            parse_mode="HTML",
+            reply_markup=markup,
         )
     elif call.data == "back_main":
         bot.edit_message_text(
