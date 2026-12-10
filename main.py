@@ -1,7 +1,7 @@
 import telebot
 from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton
 
-BOT_TOKEN = "YOUR_BOT_TOKEN_HERE"
+BOT_TOKEN = "8883896005:AAFMQfV5MjQLyh-bdTVYAAzzIaibzrWsGLE"
 CHANNEL_USERNAME = "@MILANO_OFFICIEL"
 CHANNEL_URL = "https://t.me/MILANO_OFFICIEL"
 ADMIN_USERNAME = "@Milanovcx"
