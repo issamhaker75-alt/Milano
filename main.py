@@ -1,7 +1,7 @@
 import telebot
 from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton
 
-BOT_TOKEN = "8883896005:AAFMQfV5MjQLyh-bdTVYAAzzIaibzrWsGLE"
+BOT_TOKEN = "YOUR_BOT_TOKEN_HERE"
 CHANNEL_USERNAME = "@MILANO_OFFICIEL"
 CHANNEL_URL = "https://t.me/MILANO_OFFICIEL"
 ADMIN_USERNAME = "@Milanovcx"
@@ -13,8 +13,8 @@ START_IMAGE = "start.png"
 
 bot = telebot.TeleBot(BOT_TOKEN)
 
-# حفظ لغة كل مستخدم (الافتراضية: العربية)
 user_langs = {}
+SIGNATURE = "\n\n\u200E<i>issam 🫠   ritaj 🫠</i>"
 
 
 def get_lang(user_id: int) -> str:
@@ -37,16 +37,10 @@ TEXTS = {
             "• يجمع لك أقوى الملفات، الأكواد، والخدمات الحصرية بأعلى جودة.\n"
             "• يقدم حلولاً فورية ومجربة لجميع مشاكل الهاتف واللعبة.\n"
             "• يتطور باستمرار خطوة بخطوة ليمنحك دائماً الأفضل والأقوى.\n\n"
-            "👇 <i>اختر القسم الذي يناسبك من القائمة بالأسفل:</i>"
+            "👇 <i>اختر القسم الذي يناسبك من القائمة بالأسفل:</i>" + SIGNATURE
         ),
-        "contact": (
-            "\n\nتواصل معي في هذا حساب ابعتلي رسالة سوف يتم رد عليك في أقرب وقت ✅\n"
-            f"يوزر حساب {ADMIN_USERNAME}"
-        ),
-        "support_contact": (
-            "\n\nتواصل مع هذا الحساب لحل مشكلتك وسيتم الرد عليك في أقرب وقت ✅\n"
-            f"يوزر حساب {SUPPORT_USERNAME}"
-        ),
+        "contact": f"\n\nتواصل معي في هذا حساب ابعتلي رسالة سوف يتم رد عليك في أقرب وقت ✅\nيوزر حساب {ADMIN_USERNAME}",
+        "support_contact": f"\n\nتواصل مع هذا الحساب لحل مشكلتك وسيتم الرد عليك في أقرب وقت ✅\nيوزر حساب {SUPPORT_USERNAME}",
         "payment": (
             "💰💳 <b>طرق الدفع المتوفرة في متجر MILANO VIP</b>\n\n"
             "🇩🇿 <b>بالنسبة لدولة الجزائر:</b>\n"
@@ -60,13 +54,14 @@ TEXTS = {
         "menu_ff_title": "🎮 <b>قسم تصنيف زيت فري فاير والأكواد</b>\n\nاختر المنتج المطلوب:",
         "menu_phone_title": "📱 <b>قسم حلول مشاكل الهاتف واللعبة</b>\n\nاختر المشكلة التي تواجهك:",
         "menu_vip_title": "✨👑 <b>تصنيف متميز</b>\n\nاختر الخدمة التي تناسبك:",
+        "menu_lang_title": "🌐 <b>اختر اللغة المناسبة لك:</b>",
         "btn_ff": "🎮 قسم زيت فري فاير والأكواد (VIP) 👑",
         "btn_phone": "📱 قسم حلول مشاكل الهاتف واللعبة 🛠️",
         "btn_vip": "تصنيف متميز ✨👑",
         "btn_payment": "طرق الدفع 💰💳",
         "btn_channel": "📢 قناة المتجر",
-        "btn_admin": "💬 تواصل مع الإدارة",
-        "btn_lang": "🇺🇸",
+        "btn_admin": "💬 الإدارة",
+        "btn_lang": "🌐 اللغة",
         "btn_back_main": "🏠 القائمة الرئيسية",
         "btn_back_ff": "🔙 رجوع لقسم فري فاير",
         "btn_back_phone": "🔙 رجوع لمشاكل الهاتف",
@@ -94,6 +89,73 @@ TEXTS = {
         "vip_guide_btn": "كيفية تفعيل روت بشرح والتطبيقين ✅",
         "vip_paid_btn": "تفعيل الروت مع محادثتي انا وبدون اي مشاكل (مدفوع) ✅",
     },
+    "dz": {
+        "sub_required": "🔒 <b>سمحلنا، لازم تشترك في القناة أولا باش تقدر تستعمل البوت:</b>",
+        "sub_btn": "📢 اشترك في القناة أولا",
+        "check_sub_btn": "✅ راني اشتركت",
+        "sub_ok": "تم التحقق من الاشتراك بنجاح ✅",
+        "sub_fail": "❌ مازال ما اشتركتش في القناة! اشترك وعاود جرب.",
+        "sub_alert": "لازم تشترك في القناة أولا!",
+        "welcome": (
+            "👑 <b>مرحبا بيكم في سطور MILANO VIP 🛑</b>\n\n"
+            "✨ هنا ما راكش مع بوت عادي، راك في <b>أقوى منصة متكاملة</b> للاحتراف!\n\n"
+            "🔥 <b>علاش MILANO VIP؟</b>\n"
+            "• خدام معاك <b>24/24 ساعة</b> بلا توقف.\n"
+            "• فيه أقوى الملفات، الأكواد، والخدمات الحصرية بأعلى جودة.\n"
+            "• يعطيك حلول مضمونة وسريعة لكامل مشاكل التليفون واللعبة.\n"
+            "• يتطور خطوة بخطوة باش ديما تلقى الجديد والأقوى.\n\n"
+            "👇 <i>خيّر القسم لي تحوس عليه من القائمة لتحت:</i>" + SIGNATURE
+        ),
+        "contact": f"\n\nتواصل معايا فهاد الكونط ابعثلي ميساج ونرد عليك في أقرب وقت ✅\nيوزر الكونط {ADMIN_USERNAME}",
+        "support_contact": f"\n\nتواصل مع هاد الكونط باش يحلك المشكل وتلقى الرد في أقرب وقت ✅\nيوزر الكونط {SUPPORT_USERNAME}",
+        "payment": (
+            "💰💳 <b>طرق الدفع المتوفرة في سطور MILANO VIP</b>\n\n"
+            "🇩🇿 <b>داخل الجزائر:</b>\n"
+            "نستقبلو طرق الدفع هادو ⬇️\n"
+            "• بريدي موب (BaridiMob / CCP) 💳\n"
+            "• فليكسي (جيزي / أوريدو) 📱\n\n"
+            "🌍 <b>لباقي البلدان:</b>\n"
+            "• الدفع عبر <b>شحن جواهر فري فاير</b> ✅\n\n"
+            f"📩 باش تكمل الدفع تواصل ديريكت مع الإدارة: {ADMIN_USERNAME}"
+        ),
+        "menu_ff_title": "🎮 <b>قسم زيت فري فاير والأكواد</b>\n\nخيّر واش تحتاج:",
+        "menu_phone_title": "📱 <b>قسم حلول مشاكل التليفون واللعبة</b>\n\nخيّر المشكل لي عندك:",
+        "menu_vip_title": "✨👑 <b>تصنيف متميز</b>\n\nخيّر الخدمة لي تساعدك:",
+        "menu_lang_title": "🌐 <b>خيّر اللغة لي تساعدك:</b>",
+        "btn_ff": "🎮 قسم زيت فري فاير والأكواد (VIP) 👑",
+        "btn_phone": "📱 قسم حلول مشاكل التليفون واللعبة 🛠️",
+        "btn_vip": "تصنيف متميز ✨👑",
+        "btn_payment": "طرق الدفع 💰💳",
+        "btn_channel": "📢 القناة",
+        "btn_admin": "💬 الإدارة",
+        "btn_lang": "🌐 اللغة",
+        "btn_back_main": "🏠 القائمة الرئيسية",
+        "btn_back_ff": "🔙 رجوع لقسم فري فاير",
+        "btn_back_phone": "🔙 رجوع لمشاكل التليفون",
+        "btn_back_vip": "🔙 رجوع للتصنيف المتميز",
+        "btn_chat_admin": "💬 راسل الحساب ديريكت",
+        "btn_chat_support": "💬 راسل الدعم الفني ديريكت",
+        "btn_pay_chat": "💬 تواصل باش تخلص",
+        "btn_open_guide": "📖 فتح الشرح والتطبيقين",
+        "vip_guide_text": f"<b>كيفاش تفعّل الروت بالشرح والتطبيقين ✅</b>\n\nاضغط على الليان ولا الزر لتحت باش تشوف الشرح:\n{ROOT_GUIDE_URL}",
+        "vip_paid_title": "<b>تفعيل الروت معايا فالبريفي وبلا حتى مشاكل (مدفوع) ✅</b>",
+        "ff_items": {
+            "item_brute": "زيت بروت بلا باند ولا بلاك ليست | مدفوع ✅",
+            "item_drip": "اكواد دريب كلين 🟣 | مدفوع ✅",
+            "item_bato": "اكواد باتو تيم 🟠 | مدفوع ✅",
+            "item_aim": "اكواد ايم هاك 🔴 | مدفوع ✅",
+            "item_panel": "ملفات بانل بصيغة sh 🔵 | مجاني ☑️",
+            "item_maqaber": "بوت مقابر 🔥☠️ | مدفوع ✅",
+        },
+        "phone_fixes": {
+            "fix_root": "حل مشكل عدم تثبيت الروت في التليفون 🛑",
+            "fix_hack": "حل مشكل عدم اشتغال الهكر في التليفون 🛑",
+            "fix_vpn": "حل مشكل VPN ما يخدمش مليح 🛑",
+            "fix_crash": "حل مشكل الخروج التلقائي من اللعبة 🛑",
+        },
+        "vip_guide_btn": "كيفية تفعيل روت بشرح والتطبيقين ✅",
+        "vip_paid_btn": "تفعيل الروت مع محادثتي انا وبدون اي مشاكل (مدفوع) ✅",
+    },
     "en": {
         "sub_required": "🔒 <b>Sorry, you must subscribe to the channel first to use the bot:</b>",
         "sub_btn": "📢 Subscribe to Channel",
@@ -109,16 +171,10 @@ TEXTS = {
             "• Offers the strongest files, codes, and exclusive VIP services.\n"
             "• Provides instant, tested solutions for all phone & game issues.\n"
             "• Continuously updated step by step to always give you the best.\n\n"
-            "👇 <i>Choose a category from the menu below:</i>"
+            "👇 <i>Choose a category from the menu below:</i>" + SIGNATURE
         ),
-        "contact": (
-            "\n\nContact me on this account and send a message, I will reply as soon as possible ✅\n"
-            f"Username: {ADMIN_USERNAME}"
-        ),
-        "support_contact": (
-            "\n\nContact this support account to fix your issue, we will reply as soon as possible ✅\n"
-            f"Username: {SUPPORT_USERNAME}"
-        ),
+        "contact": f"\n\nContact me on this account and send a message, I will reply as soon as possible ✅\nUsername: {ADMIN_USERNAME}",
+        "support_contact": f"\n\nContact this support account to fix your issue, we will reply as soon as possible ✅\nUsername: {SUPPORT_USERNAME}",
         "payment": (
             "💰💳 <b>Available Payment Methods at MILANO VIP</b>\n\n"
             "🇩🇿 <b>For Algeria:</b>\n"
@@ -132,13 +188,14 @@ TEXTS = {
         "menu_ff_title": "🎮 <b>Free Fire Files & Codes</b>\n\nSelect a product:",
         "menu_phone_title": "📱 <b>Phone & Game Troubleshooting</b>\n\nSelect your issue:",
         "menu_vip_title": "✨👑 <b>VIP Exclusive</b>\n\nSelect a service:",
+        "menu_lang_title": "🌐 <b>Choose your language:</b>",
         "btn_ff": "🎮 Free Fire Files & Codes (VIP) 👑",
         "btn_phone": "📱 Phone & Game Troubleshooting 🛠️",
         "btn_vip": "VIP Exclusive ✨👑",
         "btn_payment": "Payment Methods 💰💳",
         "btn_channel": "📢 Channel",
-        "btn_admin": "💬 Contact Admin",
-        "btn_lang": "🇩🇿 العربية",
+        "btn_admin": "💬 Admin",
+        "btn_lang": "🌐 Language",
         "btn_back_main": "🏠 Main Menu",
         "btn_back_ff": "🔙 Back to Free Fire",
         "btn_back_phone": "🔙 Back to Troubleshooting",
@@ -166,6 +223,140 @@ TEXTS = {
         "vip_guide_btn": "How to Enable Root (Guide + 2 Apps) ✅",
         "vip_paid_btn": "Root Activation via Direct Chat (Paid) ✅",
     },
+    "fr": {
+        "sub_required": "🔒 <b>Désolé, vous devez d'abord vous abonner à la chaîne pour utiliser le bot :</b>",
+        "sub_btn": "📢 S'abonner à la chaîne",
+        "check_sub_btn": "✅ J'ai vérifié l'abonnement",
+        "sub_ok": "Abonnement vérifié avec succès ✅",
+        "sub_fail": "❌ Vous n'êtes pas encore abonné ! Rejoignez la chaîne et réessayez.",
+        "sub_alert": "Vous devez d'abord vous abonner à la chaîne !",
+        "welcome": (
+            "👑 <b>Bienvenue dans la boutique MILANO VIP 🛑</b>\n\n"
+            "✨ Ici, ce n'est pas un simple bot, c'est votre <b>plateforme complète</b> pour les pros !\n\n"
+            "🔥 <b>Pourquoi MILANO VIP ?</b>\n"
+            "• Disponible <b>24h/24 et 7j/7</b> sans interruption.\n"
+            "• Propose les meilleurs fichiers, codes et services VIP exclusifs.\n"
+            "• Des solutions rapides et testées pour tous les problèmes de téléphone et de jeu.\n"
+            "• Mis à jour continuellement étape par étape pour toujours vous offrir le meilleur.\n\n"
+            "👇 <i>Choisissez une catégorie dans le menu ci-dessous :</i>" + SIGNATURE
+        ),
+        "contact": f"\n\nContactez-moi sur ce compte et envoyez un message, je vous répondrai au plus vite ✅\nPseudo : {ADMIN_USERNAME}",
+        "support_contact": f"\n\nContactez ce compte support pour résoudre votre problème rapidement ✅\nPseudo : {SUPPORT_USERNAME}",
+        "payment": (
+            "💰💳 <b>Méthodes de paiement disponibles chez MILANO VIP</b>\n\n"
+            "🇩🇿 <b>Pour l'Algérie :</b>\n"
+            "Nous acceptons les méthodes suivantes ⬇️\n"
+            "• BaridiMob / CCP 💳\n"
+            "• Recharge Flexy (Djezzy / Ooredoo) 📱\n\n"
+            "🌍 <b>Pour tous les autres pays :</b>\n"
+            "• Paiement par <b>recharge de diamants Free Fire</b> ✅\n\n"
+            f"📩 Pour finaliser votre paiement, contactez l'Admin : {ADMIN_USERNAME}"
+        ),
+        "menu_ff_title": "🎮 <b>Fichiers & Codes Free Fire</b>\n\nChoisissez un produit :",
+        "menu_phone_title": "📱 <b>Solutions Téléphone & Jeu</b>\n\nChoisissez votre problème :",
+        "menu_vip_title": "✨👑 <b>Catégorie VIP Exclusive</b>\n\nChoisissez un service :",
+        "menu_lang_title": "🌐 <b>Choisissez votre langue :</b>",
+        "btn_ff": "🎮 Fichiers & Codes Free Fire (VIP) 👑",
+        "btn_phone": "📱 Problèmes Téléphone & Jeu 🛠️",
+        "btn_vip": "Catégorie VIP Exclusive ✨👑",
+        "btn_payment": "Méthodes de paiement 💰💳",
+        "btn_channel": "📢 Chaîne",
+        "btn_admin": "💬 Admin",
+        "btn_lang": "🌐 Langue",
+        "btn_back_main": "🏠 Menu Principal",
+        "btn_back_ff": "🔙 Retour Free Fire",
+        "btn_back_phone": "🔙 Retour Solutions",
+        "btn_back_vip": "🔙 Retour VIP",
+        "btn_chat_admin": "💬 Contacter l'Admin",
+        "btn_chat_support": "💬 Contacter le Support",
+        "btn_pay_chat": "💬 Contacter pour payer",
+        "btn_open_guide": "📖 Ouvrir le guide & apps",
+        "vip_guide_text": f"<b>Comment activer le Root (Guide + 2 Apps) ✅</b>\n\nCliquez sur le lien ou le bouton ci-dessous :\n{ROOT_GUIDE_URL}",
+        "vip_paid_title": "<b>Activation du Root avec moi en privé sans problème (Payant) ✅</b>",
+        "ff_items": {
+            "item_brute": "Fichier Brute (Sans Ban / Sans Blacklist) | Payant ✅",
+            "item_drip": "Codes Drip Client 🟣 | Payant ✅",
+            "item_bato": "Codes Bato Team 🟠 | Payant ✅",
+            "item_aim": "Codes Aim Hack 🔴 | Payant ✅",
+            "item_panel": "Fichiers Panel .sh 🔵 | Gratuit ☑️",
+            "item_maqaber": "Bot Maqaber 🔥☠️ | Payant ✅",
+        },
+        "phone_fixes": {
+            "fix_root": "Résoudre l'échec d'installation du Root 🛑",
+            "fix_hack": "Résoudre le hack qui ne fonctionne pas 🛑",
+            "fix_vpn": "Résoudre le VPN qui ne fonctionne pas 🛑",
+            "fix_crash": "Résoudre la fermeture automatique du jeu 🛑",
+        },
+        "vip_guide_btn": "Comment activer le Root (Guide + 2 Apps) ✅",
+        "vip_paid_btn": "Activation du Root en privé sans problème (Payant) ✅",
+    },
+    "es": {
+        "sub_required": "🔒 <b>Lo sentimos, primero debes suscribirte al canal para usar el bot:</b>",
+        "sub_btn": "📢 Suscribirse al canal",
+        "check_sub_btn": "✅ Ya me suscribí",
+        "sub_ok": "Suscripción verificada con éxito ✅",
+        "sub_fail": "❌ ¡Aún no te has suscrito! Únete al canal e inténtalo de nuevo.",
+        "sub_alert": "¡Debes suscribirte al canal primero!",
+        "welcome": (
+            "👑 <b>Bienvenido a la tienda MILANO VIP 🛑</b>\n\n"
+            "✨ Esto no es un bot común, ¡es tu <b>plataforma todo en uno</b> para jugadores pro!\n\n"
+            "🔥 <b>¿Por qué MILANO VIP?</b>\n"
+            "• Disponible <b>24/7</b> sin interrupciones.\n"
+            "• Los mejores archivos, códigos y servicios VIP exclusivos.\n"
+            "• Soluciones rápidas y probadas para todos los problemas del teléfono y del juego.\n"
+            "• Actualizado paso a paso para ofrecerte siempre lo mejor.\n\n"
+            "👇 <i>Elige una categoría en el menú de abajo:</i>" + SIGNATURE
+        ),
+        "contact": f"\n\nContáctame en esta cuenta y envíame un mensaje, responderé lo antes posible ✅\nUsuario: {ADMIN_USERNAME}",
+        "support_contact": f"\n\nContacta con esta cuenta de soporte para resolver tu problema lo antes posible ✅\nUsuario: {SUPPORT_USERNAME}",
+        "payment": (
+            "💰💳 <b>Métodos de pago disponibles en MILANO VIP</b>\n\n"
+            "🇩🇿 <b>Para Argelia:</b>\n"
+            "Aceptamos los siguientes métodos ⬇️\n"
+            "• BaridiMob / CCP 💳\n"
+            "• Recarga Flexy (Djezzy / Ooredoo) 📱\n\n"
+            "🌍 <b>Para todos los demás países:</b>\n"
+            "• Pago mediante <b>recarga de diamantes de Free Fire</b> ✅\n\n"
+            f"📩 Para completar tu pago, contacta al Admin: {ADMIN_USERNAME}"
+        ),
+        "menu_ff_title": "🎮 <b>Archivos y Códigos de Free Fire</b>\n\nSelecciona un producto:",
+        "menu_phone_title": "📱 <b>Soluciones de Teléfono y Juego</b>\n\nSelecciona tu problema:",
+        "menu_vip_title": "✨👑 <b>Categoría VIP Exclusiva</b>\n\nSelecciona un servicio:",
+        "menu_lang_title": "🌐 <b>Elige tu idioma:</b>",
+        "btn_ff": "🎮 Archivos y Códigos Free Fire (VIP) 👑",
+        "btn_phone": "📱 Soluciones Teléfono y Juego 🛠️",
+        "btn_vip": "Categoría VIP Exclusiva ✨👑",
+        "btn_payment": "Métodos de pago 💰💳",
+        "btn_channel": "📢 Canal",
+        "btn_admin": "💬 Admin",
+        "btn_lang": "🌐 Idioma",
+        "btn_back_main": "🏠 Menú Principal",
+        "btn_back_ff": "🔙 Volver a Free Fire",
+        "btn_back_phone": "🔙 Volver a Soluciones",
+        "btn_back_vip": "🔙 Volver a VIP",
+        "btn_chat_admin": "💬 Escribir al Admin",
+        "btn_chat_support": "💬 Escribir al Soporte",
+        "btn_pay_chat": "💬 Contactar para pagar",
+        "btn_open_guide": "📖 Abrir guía y apps",
+        "vip_guide_text": f"<b>Cómo activar Root (Guía + 2 Apps) ✅</b>\n\nHaz clic en el enlace o botón de abajo:\n{ROOT_GUIDE_URL}",
+        "vip_paid_title": "<b>Activación de Root conmigo en privado sin problemas (De pago) ✅</b>",
+        "ff_items": {
+            "item_brute": "Archivo Brute (Sin Ban / Sin Blacklist) | De pago ✅",
+            "item_drip": "Códigos Drip Client 🟣 | De pago ✅",
+            "item_bato": "Códigos Bato Team 🟠 | De pago ✅",
+            "item_aim": "Códigos Aim Hack 🔴 | De pago ✅",
+            "item_panel": "Archivos Panel .sh 🔵 | Gratis ☑️",
+            "item_maqaber": "Bot Maqaber 🔥☠️ | De pago ✅",
+        },
+        "phone_fixes": {
+            "fix_root": "Solucionar fallo al instalar Root 🛑",
+            "fix_hack": "Solucionar hack que no funciona 🛑",
+            "fix_vpn": "Solucionar VPN que no funciona bien 🛑",
+            "fix_crash": "Solucionar cierre automático del juego 🛑",
+        },
+        "vip_guide_btn": "Cómo activar Root (Guía + 2 Apps) ✅",
+        "vip_paid_btn": "Activación de Root en privado sin problemas (De pago) ✅",
+    },
 }
 
 
@@ -187,7 +378,6 @@ def subscription_keyboard(lang: str) -> InlineKeyboardMarkup:
 
 def main_menu_keyboard(lang: str) -> InlineKeyboardMarkup:
     t = TEXTS[lang]
-    toggle_cb = "lang_en" if lang == "ar" else "lang_ar"
     markup = InlineKeyboardMarkup(row_width=1)
     markup.add(
         InlineKeyboardButton(t["btn_ff"], callback_data="menu_ff"),
@@ -198,8 +388,22 @@ def main_menu_keyboard(lang: str) -> InlineKeyboardMarkup:
     markup.row(
         InlineKeyboardButton(t["btn_channel"], url=CHANNEL_URL),
         InlineKeyboardButton(t["btn_admin"], url=ADMIN_URL),
-        InlineKeyboardButton(t["btn_lang"], callback_data=toggle_cb),
+        InlineKeyboardButton(t["btn_lang"], callback_data="menu_lang"),
     )
+    return markup
+
+
+def lang_menu_keyboard(lang: str) -> InlineKeyboardMarkup:
+    t = TEXTS[lang]
+    markup = InlineKeyboardMarkup(row_width=2)
+    markup.add(
+        InlineKeyboardButton("🇺🇸 إنجليزي", callback_data="set_lang_en"),
+        InlineKeyboardButton("🇩🇿 جزائري", callback_data="set_lang_dz"),
+        InlineKeyboardButton("🇸🇦 عربية فصحى", callback_data="set_lang_ar"),
+        InlineKeyboardButton("🇫🇷 فرنسية", callback_data="set_lang_fr"),
+        InlineKeyboardButton("🇪🇸 إسبانية", callback_data="set_lang_es"),
+    )
+    markup.add(InlineKeyboardButton(t["btn_back_main"], callback_data="back_main"))
     return markup
 
 
@@ -283,16 +487,27 @@ def handle_callbacks(call):
         bot.answer_callback_query(call.id, t["sub_alert"], show_alert=True)
         return
 
-    if call.data in ("lang_en", "lang_ar"):
-        new_lang = "en" if call.data == "lang_en" else "ar"
-        user_langs[user_id] = new_lang
+    if call.data == "menu_lang":
         bot.edit_message_text(
-            TEXTS[new_lang]["welcome"],
+            t["menu_lang_title"],
             chat_id=call.message.chat.id,
             message_id=call.message.message_id,
             parse_mode="HTML",
-            reply_markup=main_menu_keyboard(new_lang),
+            reply_markup=lang_menu_keyboard(lang),
         )
+        return
+
+    if call.data.startswith("set_lang_"):
+        new_lang = call.data.replace("set_lang_", "")
+        if new_lang in TEXTS:
+            user_langs[user_id] = new_lang
+            bot.edit_message_text(
+                TEXTS[new_lang]["welcome"],
+                chat_id=call.message.chat.id,
+                message_id=call.message.message_id,
+                parse_mode="HTML",
+                reply_markup=main_menu_keyboard(new_lang),
+            )
         return
 
     if call.data == "menu_ff":
