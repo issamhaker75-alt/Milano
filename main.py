@@ -54,6 +54,7 @@ def main_menu_keyboard() -> InlineKeyboardMarkup:
     markup.add(
         InlineKeyboardButton("🎮 قسم زيت فري فاير والأكواد (VIP) 👑", callback_data="menu_ff"),
         InlineKeyboardButton("📱 قسم حلول مشاكل الهاتف واللعبة 🛠️", callback_data="menu_phone"),
+        InlineKeyboardButton("تصنيف متميز ✨👑", callback_data="menu_vip"),
     )
     markup.row(
         InlineKeyboardButton("📢 قناة المتجر", url=CHANNEL_URL),
@@ -83,6 +84,16 @@ def phone_menu_keyboard() -> InlineKeyboardMarkup:
         InlineKeyboardButton("حل عدم اشتغال هكر في هاتف 🛑", callback_data="fix_hack"),
         InlineKeyboardButton("حل عدم اشتغال VPN بشكل صحيح 🛑", callback_data="fix_vpn"),
         InlineKeyboardButton("حل مشكلة خروج تلقائي من لعبة 🛑", callback_data="fix_crash"),
+        InlineKeyboardButton("🔙 رجوع للقائمة الرئيسية", callback_data="back_main"),
+    )
+    return markup
+
+
+def vip_menu_keyboard() -> InlineKeyboardMarkup:
+    markup = InlineKeyboardMarkup(row_width=1)
+    markup.add(
+        InlineKeyboardButton("كيفية تفعيل روت بشرح والتطبيقين ✅", callback_data="vip_root_guide"),
+        InlineKeyboardButton("تفعيل الروت مع محادثتي انا وبدون اي مشاكل (مدفوع) ✅", callback_data="vip_root_paid"),
         InlineKeyboardButton("🔙 رجوع للقائمة الرئيسية", callback_data="back_main"),
     )
     return markup
@@ -169,6 +180,14 @@ def handle_callbacks(call):
             parse_mode="HTML",
             reply_markup=phone_menu_keyboard(),
         )
+    elif call.data == "menu_vip":
+        bot.edit_message_text(
+            "✨👑 <b>تصنيف متميز</b>\n\nاختر الخدمة التي تناسبك:",
+            chat_id=call.message.chat.id,
+            message_id=call.message.message_id,
+            parse_mode="HTML",
+            reply_markup=vip_menu_keyboard(),
+        )
     elif call.data == "back_main":
         bot.edit_message_text(
             WELCOME_TEXT,
@@ -200,6 +219,33 @@ def handle_callbacks(call):
         )
         bot.edit_message_text(
             PHONE_FIXES[call.data] + SUPPORT_CONTACT_TEXT,
+            chat_id=call.message.chat.id,
+            message_id=call.message.message_id,
+            parse_mode="HTML",
+            reply_markup=markup,
+        )
+    elif call.data == "vip_root_guide":
+        markup = InlineKeyboardMarkup(row_width=1)
+        markup.add(
+            InlineKeyboardButton("🔙 رجوع للتصنيف المتميز", callback_data="menu_vip"),
+            InlineKeyboardButton("🏠 القائمة الرئيسية", callback_data="back_main"),
+        )
+        bot.edit_message_text(
+            "<b>كيفية تفعيل روت بشرح والتطبيقين ✅</b>\n\nاكتب هنا الشرح التفصيلي وضع روابط التطبيقين.",
+            chat_id=call.message.chat.id,
+            message_id=call.message.message_id,
+            parse_mode="HTML",
+            reply_markup=markup,
+        )
+    elif call.data == "vip_root_paid":
+        markup = InlineKeyboardMarkup(row_width=1)
+        markup.add(
+            InlineKeyboardButton("💬 مراسلة الحساب مباشرة", url=ADMIN_URL),
+            InlineKeyboardButton("🔙 رجوع للتصنيف المتميز", callback_data="menu_vip"),
+            InlineKeyboardButton("🏠 القائمة الرئيسية", callback_data="back_main"),
+        )
+        bot.edit_message_text(
+            "<b>تفعيل الروت مع محادثتي انا وبدون اي مشاكل (مدفوع) ✅</b>" + CONTACT_TEXT,
             chat_id=call.message.chat.id,
             message_id=call.message.message_id,
             parse_mode="HTML",
