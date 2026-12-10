@@ -14,7 +14,6 @@ START_IMAGE = "start.png"
 bot = telebot.TeleBot(BOT_TOKEN)
 
 user_langs = {}
-SIGNATURE = "\n\n\u200E<i>issam 🫠   ritaj 🫠</i>"
 
 
 def get_lang(user_id: int) -> str:
@@ -37,7 +36,7 @@ TEXTS = {
             "• يجمع لك أقوى الملفات، الأكواد، والخدمات الحصرية بأعلى جودة.\n"
             "• يقدم حلولاً فورية ومجربة لجميع مشاكل الهاتف واللعبة.\n"
             "• يتطور باستمرار خطوة بخطوة ليمنحك دائماً الأفضل والأقوى.\n\n"
-            "👇 <i>اختر القسم الذي يناسبك من القائمة بالأسفل:</i>" + SIGNATURE
+            "👇 <i>اختر القسم الذي يناسبك من القائمة بالأسفل:</i>"
         ),
         "contact": f"\n\nتواصل معي في هذا حساب ابعتلي رسالة سوف يتم رد عليك في أقرب وقت ✅\nيوزر حساب {ADMIN_USERNAME}",
         "support_contact": f"\n\nتواصل مع هذا الحساب لحل مشكلتك وسيتم الرد عليك في أقرب وقت ✅\nيوزر حساب {SUPPORT_USERNAME}",
@@ -104,7 +103,7 @@ TEXTS = {
             "• فيه أقوى الملفات، الأكواد، والخدمات الحصرية بأعلى جودة.\n"
             "• يعطيك حلول مضمونة وسريعة لكامل مشاكل التليفون واللعبة.\n"
             "• يتطور خطوة بخطوة باش ديما تلقى الجديد والأقوى.\n\n"
-            "👇 <i>خيّر القسم لي تحوس عليه من القائمة لتحت:</i>" + SIGNATURE
+            "👇 <i>خيّر القسم لي تحوس عليه من القائمة لتحت:</i>"
         ),
         "contact": f"\n\nتواصل معايا فهاد الكونط ابعثلي ميساج ونرد عليك في أقرب وقت ✅\nيوزر الكونط {ADMIN_USERNAME}",
         "support_contact": f"\n\nتواصل مع هاد الكونط باش يحلك المشكل وتلقى الرد في أقرب وقت ✅\nيوزر الكونط {SUPPORT_USERNAME}",
@@ -171,7 +170,7 @@ TEXTS = {
             "• Offers the strongest files, codes, and exclusive VIP services.\n"
             "• Provides instant, tested solutions for all phone & game issues.\n"
             "• Continuously updated step by step to always give you the best.\n\n"
-            "👇 <i>Choose a category from the menu below:</i>" + SIGNATURE
+            "👇 <i>Choose a category from the menu below:</i>"
         ),
         "contact": f"\n\nContact me on this account and send a message, I will reply as soon as possible ✅\nUsername: {ADMIN_USERNAME}",
         "support_contact": f"\n\nContact this support account to fix your issue, we will reply as soon as possible ✅\nUsername: {SUPPORT_USERNAME}",
@@ -238,7 +237,7 @@ TEXTS = {
             "• Propose les meilleurs fichiers, codes et services VIP exclusifs.\n"
             "• Des solutions rapides et testées pour tous les problèmes de téléphone et de jeu.\n"
             "• Mis à jour continuellement étape par étape pour toujours vous offrir le meilleur.\n\n"
-            "👇 <i>Choisissez une catégorie dans le menu ci-dessous :</i>" + SIGNATURE
+            "👇 <i>Choisissez une catégorie dans le menu ci-dessous :</i>"
         ),
         "contact": f"\n\nContactez-moi sur ce compte et envoyez un message, je vous répondrai au plus vite ✅\nPseudo : {ADMIN_USERNAME}",
         "support_contact": f"\n\nContactez ce compte support pour résoudre votre problème rapidement ✅\nPseudo : {SUPPORT_USERNAME}",
@@ -305,7 +304,7 @@ TEXTS = {
             "• Los mejores archivos, códigos y servicios VIP exclusivos.\n"
             "• Soluciones rápidas y probadas para todos los problemas del teléfono y del juego.\n"
             "• Actualizado paso a paso para ofrecerte siempre lo mejor.\n\n"
-            "👇 <i>Elige una categoría en el menú de abajo:</i>" + SIGNATURE
+            "👇 <i>Elige una categoría en el menú de abajo:</i>"
         ),
         "contact": f"\n\nContáctame en esta cuenta y envíame un mensaje, responderé lo antes posible ✅\nUsuario: {ADMIN_USERNAME}",
         "support_contact": f"\n\nContacta con esta cuenta de soporte para resolver tu problema lo antes posible ✅\nUsuario: {SUPPORT_USERNAME}",
@@ -357,6 +356,73 @@ TEXTS = {
         "vip_guide_btn": "Cómo activar Root (Guía + 2 Apps) ✅",
         "vip_paid_btn": "Activación de Root en privado sin problemas (De pago) ✅",
     },
+    "hi": {
+        "sub_required": "🔒 <b>क्षमा करें, बॉट का उपयोग करने के लिए पहले चैनल को सब्सक्राइब करें:</b>",
+        "sub_btn": "📢 चैनल सब्सक्राइब करें",
+        "check_sub_btn": "✅ मैंने सब्सक्राइब कर लिया",
+        "sub_ok": "सब्सक्रिप्शन सफलतापूर्वक सत्यापित हो गया ✅",
+        "sub_fail": "❌ आपने अभी तक सब्सक्राइब नहीं किया है! चैनल से जुड़ें और फिर कोशिश करें।",
+        "sub_alert": "आपको पहले चैनल सब्सक्राइब करना होगा!",
+        "welcome": (
+            "👑 <b>MILANO VIP स्टोर में आपका स्वागत है 🛑</b>\n\n"
+            "✨ यह कोई साधारण बॉट नहीं है, बल्कि प्रो गेमिंग के लिए आपका <b>ऑल-इन-वन प्लेटफॉर्म</b> है!\n\n"
+            "🔥 <b>MILANO VIP ही क्यों?</b>\n"
+            "• आपकी सेवा के लिए <b>24/7</b> बिना रुके उपलब्ध।\n"
+            "• सबसे बेहतरीन फाइलें, कोड और एक्सक्लूसिव VIP सेवाएँ।\n"
+            "• फोन और गेम की सभी समस्याओं का तुरंत और आजमाया हुआ समाधान।\n"
+            "• आपको हमेशा सर्वश्रेष्ठ देने के लिए लगातार अपडेट होता रहता है।\n\n"
+            "👇 <i>नीचे दिए गए मेनू से अपनी श्रेणी चुनें:</i>"
+        ),
+        "contact": f"\n\nइस अकाउंट पर मुझे मैसेज करें, आपको जल्द से जल्द जवाब मिलेगा ✅\nयूज़रनेम: {ADMIN_USERNAME}",
+        "support_contact": f"\n\nअपनी समस्या हल करने के लिए इस सपोर्ट अकाउंट पर संपर्क करें ✅\nयूज़रनेम: {SUPPORT_USERNAME}",
+        "payment": (
+            "💰💳 <b>MILANO VIP में उपलब्ध भुगतान के तरीके</b>\n\n"
+            "🇩🇿 <b>अल्जीरिया के लिए:</b>\n"
+            "हम ये तरीके स्वीकार करते हैं ⬇️\n"
+            "• BaridiMob / CCP 💳\n"
+            "• मोबाइल फ्लेक्सी रिचार्ज (Djezzy / Ooredoo) 📱\n\n"
+            "🌍 <b>अन्य सभी देशों के लिए:</b>\n"
+            "• <b>Free Fire Diamonds Top-up</b> द्वारा भुगतान ✅\n\n"
+            f"📩 भुगतान पूरा करने के लिए एडमिन से सीधे संपर्क करें: {ADMIN_USERNAME}"
+        ),
+        "menu_ff_title": "🎮 <b>फ्री फायर फाइल्स और कोड्स</b>\n\nएक उत्पाद चुनें:",
+        "menu_phone_title": "📱 <b>फोन और गेम समस्या समाधान</b>\n\nअपनी समस्या चुनें:",
+        "menu_vip_title": "✨👑 <b>VIP विशेष श्रेणी</b>\n\nएक सेवा चुनें:",
+        "menu_lang_title": "🌐 <b>अपनी भाषा चुनें:</b>",
+        "btn_ff": "🎮 फ्री फायर फाइल्स और कोड्स (VIP) 👑",
+        "btn_phone": "📱 फोन और गेम समस्या समाधान 🛠️",
+        "btn_vip": "VIP विशेष श्रेणी ✨👑",
+        "btn_payment": "भुगतान के तरीके 💰💳",
+        "btn_channel": "📢 चैनल",
+        "btn_admin": "💬 एडमिन",
+        "btn_lang": "🌐 भाषा",
+        "btn_back_main": "🏠 मुख्य मेनू",
+        "btn_back_ff": "🔙 फ्री फायर पर वापस",
+        "btn_back_phone": "🔙 समाधान पर वापस",
+        "btn_back_vip": "🔙 VIP पर वापस",
+        "btn_chat_admin": "💬 एडमिन को सीधा मैसेज करें",
+        "btn_chat_support": "💬 सपोर्ट को सीधा मैसेज करें",
+        "btn_pay_chat": "💬 भुगतान के लिए संपर्क करें",
+        "btn_open_guide": "📖 गाइड और ऐप्स खोलें",
+        "vip_guide_text": f"<b>Root कैसे सक्रिय करें (गाइड + 2 ऐप्स) ✅</b>\n\nगाइड और ऐप्स खोलने के लिए नीचे दिए गए लिंक या बटन पर क्लिक करें:\n{ROOT_GUIDE_URL}",
+        "vip_paid_title": "<b>बिना किसी समस्या के सीधे चैट से Root एक्टिवेशन (पेड) ✅</b>",
+        "ff_items": {
+            "item_brute": "Brute फाइल (No Ban / No Blacklist) | पेड ✅",
+            "item_drip": "Drip Client कोड्स 🟣 | पेड ✅",
+            "item_bato": "Bato Team कोड्स 🟠 | पेड ✅",
+            "item_aim": "Aim Hack कोड्स 🔴 | पेड ✅",
+            "item_panel": "Panel .sh फाइलें 🔵 | फ्री ☑️",
+            "item_maqaber": "Maqaber बॉट 🔥☠️ | पेड ✅",
+        },
+        "phone_fixes": {
+            "fix_root": "फोन में Root इंस्टॉल न होने की समस्या ठीक करें 🛑",
+            "fix_hack": "फोन में हैक काम न करने की समस्या ठीक करें 🛑",
+            "fix_vpn": "VPN सही से काम न करने की समस्या ठीक करें 🛑",
+            "fix_crash": "गेम अपने आप बंद होने की समस्या ठीक करें 🛑",
+        },
+        "vip_guide_btn": "Root कैसे सक्रिय करें (गाइड + 2 ऐप्स) ✅",
+        "vip_paid_btn": "सीधे चैट से Root एक्टिवेशन (पेड) ✅",
+    },
 }
 
 
@@ -402,6 +468,7 @@ def lang_menu_keyboard(lang: str) -> InlineKeyboardMarkup:
         InlineKeyboardButton("🇸🇦 عربية فصحى", callback_data="set_lang_ar"),
         InlineKeyboardButton("🇫🇷 فرنسية", callback_data="set_lang_fr"),
         InlineKeyboardButton("🇪🇸 إسبانية", callback_data="set_lang_es"),
+        InlineKeyboardButton("🇮🇳 هندي", callback_data="set_lang_hi"),
     )
     markup.add(InlineKeyboardButton(t["btn_back_main"], callback_data="back_main"))
     return markup
