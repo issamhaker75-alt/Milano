@@ -2,6 +2,7 @@ import telebot
 from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton
 
 BOT_TOKEN = "8883896005:AAFMQfV5MjQLyh-bdTVYAAzzIaibzrWsGLE"
+BOT_PASSWORD = "RITAJ- MA- VIE"
 CHANNEL_USERNAME = "@MILANO_OFFICIEL"
 CHANNEL_URL = "https://t.me/MILANO_OFFICIEL"
 ADMIN_USERNAME = "@Milanovcx"
@@ -14,6 +15,8 @@ START_IMAGE = "start.png"
 bot = telebot.TeleBot(BOT_TOKEN)
 
 user_langs = {}
+authenticated_users = set()
+waiting_for_password = set()
 
 
 def get_lang(user_id: int) -> str:
@@ -28,6 +31,10 @@ TEXTS = {
         "sub_ok": "تم التحقق من الاشتراك بنجاح ✅",
         "sub_fail": "❌ لم تشترك في القناة بعد! اشترك ثم أعد المحاولة.",
         "sub_alert": "يجب الاشتراك في القناة أولاً!",
+        "ask_pass": "🔐 <b>أدخل كلمة السر للدخول إلى البوت:</b>",
+        "wrong_pass": "❌ <b>كلمة السر غير صحيحة، حاول مرة أخرى:</b>",
+        "pass_ok": "✅ <b>تم قبول كلمة السر بنجاح!</b>",
+        "need_pass_alert": "🔐 يجب إدخال كلمة السر أولاً عبر /start",
         "welcome": (
             "👑 <b>مرحباً بكم في متجر MILANO VIP 🛑</b>\n\n"
             "✨ هنا لا تتعامل مع مجرد بوت عادي، بل مع <b>منصتك المتكاملة</b> لعالم الاحتراف!\n\n"
@@ -95,6 +102,10 @@ TEXTS = {
         "sub_ok": "تم التحقق من الاشتراك بنجاح ✅",
         "sub_fail": "❌ مازال ما اشتركتش في القناة! اشترك وعاود جرب.",
         "sub_alert": "لازم تشترك في القناة أولا!",
+        "ask_pass": "🔐 <b>اكتب كلمة السر باش تدخل للبوت:</b>",
+        "wrong_pass": "❌ <b>كلمة السر غالطة، عاود جرب:</b>",
+        "pass_ok": "✅ <b>كلمة السر صحيحة، مرحبا بيك!</b>",
+        "need_pass_alert": "🔐 لازم تكتب كلمة السر أولا عبر /start",
         "welcome": (
             "👑 <b>مرحبا بيكم في سطور MILANO VIP 🛑</b>\n\n"
             "✨ هنا ما راكش مع بوت عادي، راك في <b>أقوى منصة متكاملة</b> للاحتراف!\n\n"
@@ -162,6 +173,10 @@ TEXTS = {
         "sub_ok": "Subscription verified successfully ✅",
         "sub_fail": "❌ You haven't subscribed yet! Join the channel and try again.",
         "sub_alert": "You must subscribe to the channel first!",
+        "ask_pass": "🔐 <b>Enter the password to access the bot:</b>",
+        "wrong_pass": "❌ <b>Incorrect password, please try again:</b>",
+        "pass_ok": "✅ <b>Password accepted!</b>",
+        "need_pass_alert": "🔐 Please enter the password first via /start",
         "welcome": (
             "👑 <b>Welcome to MILANO VIP Store 🛑</b>\n\n"
             "✨ This is not just an ordinary bot — it's your <b>all-in-one platform</b> for pro gaming!\n\n"
@@ -229,6 +244,10 @@ TEXTS = {
         "sub_ok": "Abonnement vérifié avec succès ✅",
         "sub_fail": "❌ Vous n'êtes pas encore abonné ! Rejoignez la chaîne et réessayez.",
         "sub_alert": "Vous devez d'abord vous abonner à la chaîne !",
+        "ask_pass": "🔐 <b>Entrez le mot de passe pour accéder au bot :</b>",
+        "wrong_pass": "❌ <b>Mot de passe incorrect, veuillez réessayer :</b>",
+        "pass_ok": "✅ <b>Mot de passe accepté !</b>",
+        "need_pass_alert": "🔐 Veuillez d'abord entrer le mot de passe via /start",
         "welcome": (
             "👑 <b>Bienvenue dans la boutique MILANO VIP 🛑</b>\n\n"
             "✨ Ici, ce n'est pas un simple bot, c'est votre <b>plateforme complète</b> pour les pros !\n\n"
@@ -296,6 +315,10 @@ TEXTS = {
         "sub_ok": "Suscripción verificada con éxito ✅",
         "sub_fail": "❌ ¡Aún no te has suscrito! Únete al canal e inténtalo de nuevo.",
         "sub_alert": "¡Debes suscribirte al canal primero!",
+        "ask_pass": "🔐 <b>Ingresa la contraseña para acceder al bot:</b>",
+        "wrong_pass": "❌ <b>Contraseña incorrecta, inténtalo de nuevo:</b>",
+        "pass_ok": "✅ <b>¡Contraseña aceptada!</b>",
+        "need_pass_alert": "🔐 Primero ingresa la contraseña usando /start",
         "welcome": (
             "👑 <b>Bienvenido a la tienda MILANO VIP 🛑</b>\n\n"
             "✨ Esto no es un bot común, ¡es tu <b>plataforma todo en uno</b> para jugadores pro!\n\n"
@@ -363,6 +386,10 @@ TEXTS = {
         "sub_ok": "सब्सक्रिप्शन सफलतापूर्वक सत्यापित हो गया ✅",
         "sub_fail": "❌ आपने अभी तक सब्सक्राइब नहीं किया है! चैनल से जुड़ें और फिर कोशिश करें।",
         "sub_alert": "आपको पहले चैनल सब्सक्राइब करना होगा!",
+        "ask_pass": "🔐 <b>बॉट खोलने के लिए पासवर्ड दर्ज करें:</b>",
+        "wrong_pass": "❌ <b>गलत पासवर्ड, कृपया फिर से प्रयास करें:</b>",
+        "pass_ok": "✅ <b>पासवर्ड स्वीकार कर लिया गया!</b>",
+        "need_pass_alert": "🔐 कृपया पहले /start के माध्यम से पासवर्ड दर्ज करें",
         "welcome": (
             "👑 <b>MILANO VIP स्टोर में आपका स्वागत है 🛑</b>\n\n"
             "✨ यह कोई साधारण बॉट नहीं है, बल्कि प्रो गेमिंग के लिए आपका <b>ऑल-इन-वन प्लेटफॉर्म</b> है!\n\n"
@@ -519,6 +546,12 @@ def send_welcome(chat_id: int, user_id: int):
     )
 
 
+def ask_for_password(chat_id: int, user_id: int):
+    lang = get_lang(user_id)
+    waiting_for_password.add(user_id)
+    bot.send_message(chat_id, TEXTS[lang]["ask_pass"], parse_mode="HTML")
+
+
 @bot.message_handler(commands=["start"])
 def handle_start(message):
     user_id = message.from_user.id
@@ -532,7 +565,26 @@ def handle_start(message):
         )
         return
 
+    if user_id not in authenticated_users:
+        ask_for_password(message.chat.id, user_id)
+        return
+
     send_welcome(message.chat.id, user_id)
+
+
+@bot.message_handler(func=lambda message: message.from_user.id in waiting_for_password)
+def handle_password_input(message):
+    user_id = message.from_user.id
+    lang = get_lang(user_id)
+    t = TEXTS[lang]
+
+    if message.text and message.text.strip() == BOT_PASSWORD:
+        waiting_for_password.discard(user_id)
+        authenticated_users.add(user_id)
+        bot.send_message(message.chat.id, t["pass_ok"], parse_mode="HTML")
+        send_welcome(message.chat.id, user_id)
+    else:
+        bot.send_message(message.chat.id, t["wrong_pass"], parse_mode="HTML")
 
 
 @bot.callback_query_handler(func=lambda call: True)
@@ -545,13 +597,20 @@ def handle_callbacks(call):
         if is_subscribed(user_id):
             bot.answer_callback_query(call.id, t["sub_ok"])
             bot.delete_message(call.message.chat.id, call.message.message_id)
-            send_welcome(call.message.chat.id, user_id)
+            if user_id not in authenticated_users:
+                ask_for_password(call.message.chat.id, user_id)
+            else:
+                send_welcome(call.message.chat.id, user_id)
         else:
             bot.answer_callback_query(call.id, t["sub_fail"], show_alert=True)
         return
 
     if not is_subscribed(user_id):
         bot.answer_callback_query(call.id, t["sub_alert"], show_alert=True)
+        return
+
+    if user_id not in authenticated_users:
+        bot.answer_callback_query(call.id, t["need_pass_alert"], show_alert=True)
         return
 
     if call.data == "menu_lang":
