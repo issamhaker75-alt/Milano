@@ -20,7 +20,7 @@ DEFAULT_DATA = {
     "panel_sh_url": "https://www.mediafire.com/file/eccdxi0rhldiwfq/renaneoncute_%25281%2529.sh/file",
     "root_guide_url": "https://t.me/c/6075281616/3",
     "items": {},        # key -> {"text": "", "photo": "", "video": "", "url": ""}
-    "custom_cats": [],  # [{"id": "ccat_...", "title": "..."}]
+    "custom_cats": [],  # [{"id": "ccat_...", "title": "...", "code": ""}]
     "cat_items": {},    # cat_id -> [{"id": "citem_...", "title": "..."}]
     "users": [],
 }
@@ -58,7 +58,9 @@ bot = telebot.TeleBot(BOT_TOKEN)
 
 user_langs = {}
 ff_unlocked_users = set()
-waiting_for_ff_code = {}
+custom_unlocked = {}        # cat_id -> set(user_id)
+waiting_for_ff_code = {}    # user_id -> item_key
+waiting_for_cat_code = {}   # user_id -> {"cat_id": str, "item_id": str}
 admin_states = {}
 
 
@@ -89,6 +91,10 @@ def set_item_field(key: str, field: str, value: str):
         bot_data["items"][key] = {}
     bot_data["items"][key][field] = value
     save_data(bot_data)
+
+
+def find_custom_cat(cat_id: str):
+    return next((c for c in bot_data["custom_cats"] if c["id"] == cat_id), None)
 
 
 def find_custom_item(item_id: str):
@@ -725,7 +731,8 @@ def admin_panel_keyboard() -> InlineKeyboardMarkup:
         InlineKeyboardButton("💰 تعديل طرق الدفع", callback_data="admedit_menu_payment"),
     )
     for cat in bot_data["custom_cats"]:
-        markup.add(InlineKeyboardButton(f"📁 {cat['title']}", callback_data=f"admcat_{cat['id']}"))
+        lock = "🔐 " if cat.get("code") else "📁 "
+        markup.add(InlineKeyboardButton(f"{lock}{cat['title']}", callback_data=f"admcat_{cat['id']}"))
     markup.add(
         InlineKeyboardButton("➕ إضافة قسم جديد في القائمة الرئيسية", callback_data="adm_add_cat"),
         InlineKeyboardButton("📢 إذاعة رسالة لكل المستخدمين", callback_data="adm_broadcast"),
@@ -781,12 +788,27 @@ def get_ff_item_data(lang: str, item_key: str):
     return text, markup
 
 
-def ff_code_prompt_markup(lang: str) -> InlineKeyboardMarkup:
+def get_custom_item_data(lang: str, item_id: str):
+    t = TEXTS[lang]
+    cat_id, it = find_custom_item(item_id)
+    cfg = get_item_cfg(item_id)
+    text = cfg.get("text") or (f"<b>{it['title']}</b>" + t["contact"])
+    markup = InlineKeyboardMarkup(row_width=1)
+    if cfg.get("url"):
+        markup.add(InlineKeyboardButton("🔗 فتح الرابط", url=cfg["url"]))
+    markup.add(InlineKeyboardButton(t["btn_chat_admin"], url=ADMIN_URL))
+    back_cb = f"menu_{cat_id}" if cat_id in ("ff", "phone", "vip") else cat_id
+    markup.add(InlineKeyboardButton(t["btn_back_cat"], callback_data=back_cb))
+    markup.add(InlineKeyboardButton(t["btn_back_main"], callback_data="back_main"))
+    return text, markup
+
+
+def ff_code_prompt_markup(lang: str, back_cb: str = "menu_ff") -> InlineKeyboardMarkup:
     t = TEXTS[lang]
     markup = InlineKeyboardMarkup(row_width=1)
     markup.add(
         InlineKeyboardButton(t["btn_get_code"], url=ADMIN_URL),
-        InlineKeyboardButton(t["btn_back_ff"], callback_data="menu_ff"),
+        InlineKeyboardButton(t["btn_back_cat"], callback_data=back_cb),
         InlineKeyboardButton(t["btn_back_main"], callback_data="back_main"),
     )
     return markup
@@ -840,6 +862,7 @@ def handle_start(message):
     user_id = message.from_user.id
     register_user(user_id)
     waiting_for_ff_code.pop(user_id, None)
+    waiting_for_cat_code.pop(user_id, None)
     admin_states.pop(user_id, None)
     lang = get_lang(user_id)
 
@@ -898,9 +921,16 @@ def handle_admin_text_input(message):
         ff_unlocked_users.clear()
         save_data(bot_data)
         bot.reply_to(message, f"✅ تم تغيير كود زيت فري فاير إلى: <code>{text}</code>", parse_mode="HTML")
+    elif action == "cat_code":
+        cat = find_custom_cat(key)
+        if cat:
+            cat["code"] = text
+            custom_unlocked.pop(key, None)
+            save_data(bot_data)
+            bot.reply_to(message, f"✅ تم وضع الكود <code>{text}</code> لقسم <b>{cat['title']}</b>!", parse_mode="HTML")
     elif action == "add_cat":
         cat_id = f"ccat_{int(time.time() * 1000)}"
-        bot_data["custom_cats"].append({"id": cat_id, "title": text})
+        bot_data["custom_cats"].append({"id": cat_id, "title": text, "code": ""})
         save_data(bot_data)
         bot.reply_to(message, f"✅ تم إضافة القسم الجديد <b>{text}</b> في القائمة الرئيسية!", parse_mode="HTML")
     elif action == "add_item":
@@ -940,7 +970,10 @@ def handle_ff_code_input(message):
         item_key = waiting_for_ff_code.pop(user_id)
         ff_unlocked_users.add(user_id)
         bot.send_message(message.chat.id, t["ff_code_ok"], parse_mode="HTML")
-        text, markup = get_ff_item_data(lang, item_key)
+        if item_key.startswith("citem_"):
+            text, markup = get_custom_item_data(lang, item_key)
+        else:
+            text, markup = get_ff_item_data(lang, item_key)
         render_screen(message.chat.id, text, markup, key=item_key)
     else:
         bot.send_message(
@@ -948,6 +981,29 @@ def handle_ff_code_input(message):
             t["wrong_ff_code"],
             parse_mode="HTML",
             reply_markup=ff_code_prompt_markup(lang),
+        )
+
+
+@bot.message_handler(func=lambda message: message.from_user.id in waiting_for_cat_code)
+def handle_custom_cat_code_input(message):
+    user_id = message.from_user.id
+    lang = get_lang(user_id)
+    t = TEXTS[lang]
+    info = waiting_for_cat_code[user_id]
+    cat = find_custom_cat(info["cat_id"])
+
+    if cat and message.text and message.text.strip() == cat.get("code"):
+        waiting_for_cat_code.pop(user_id)
+        custom_unlocked.setdefault(cat["id"], set()).add(user_id)
+        bot.send_message(message.chat.id, t["ff_code_ok"], parse_mode="HTML")
+        text, markup = get_custom_item_data(lang, info["item_id"])
+        render_screen(message.chat.id, text, markup, key=info["item_id"])
+    else:
+        bot.send_message(
+            message.chat.id,
+            t["wrong_ff_code"],
+            parse_mode="HTML",
+            reply_markup=ff_code_prompt_markup(lang, back_cb=info["cat_id"]),
         )
 
 
@@ -959,7 +1015,7 @@ def handle_callbacks(call):
     t = TEXTS[lang]
 
     # لوحة الأدمن
-    if call.data.startswith(("adm_", "admcat_", "admedit_", "admact_", "admadd_", "admdelcat_")):
+    if call.data.startswith(("adm_", "admcat_", "admedit_", "admact_", "admadd_", "admdelcat_", "admcatcode_", "admcatnocode_")):
         if not is_admin(call.from_user):
             bot.answer_callback_query(call.id, "⛔ للأدمن فقط", show_alert=True)
             return
@@ -1016,6 +1072,24 @@ def handle_callbacks(call):
             bot.edit_message_text("➕ أرسل اسم الزر / المنتج الجديد:", chat_id=call.message.chat.id, message_id=call.message.message_id, reply_markup=markup)
             return
 
+        if call.data.startswith("admcatcode_"):
+            cat_id = call.data.replace("admcatcode_", "")
+            admin_states[user_id] = {"action": "cat_code", "key": cat_id}
+            markup = InlineKeyboardMarkup()
+            markup.add(InlineKeyboardButton("❌ إلغاء", callback_data=f"admcat_{cat_id}"))
+            bot.edit_message_text("🔐 أرسل الكود الذي تريد قفل هذا القسم به:", chat_id=call.message.chat.id, message_id=call.message.message_id, reply_markup=markup)
+            return
+
+        if call.data.startswith("admcatnocode_"):
+            cat_id = call.data.replace("admcatnocode_", "")
+            cat = find_custom_cat(cat_id)
+            if cat:
+                cat["code"] = ""
+                custom_unlocked.pop(cat_id, None)
+                save_data(bot_data)
+            bot.answer_callback_query(call.id, "🔓 تم إلغاء قفل الكود لهذا القسم ✅")
+            return
+
         if call.data.startswith("admdelcat_"):
             cat_id = call.data.replace("admdelcat_", "")
             bot_data["custom_cats"] = [c for c in bot_data["custom_cats"] if c["id"] != cat_id]
@@ -1032,20 +1106,22 @@ def handle_callbacks(call):
             return
 
         if call.data.startswith("admcat_"):
-            cat = call.data.replace("admcat_", "")
+            cat_id = call.data.replace("admcat_", "")
             groups = {
                 "ff": ["item_brute", "item_drip", "item_bato", "item_aim", "item_panel", "item_maqaber"],
                 "phone": ["fix_root", "fix_hack", "fix_vpn", "fix_crash"],
                 "vip": ["vip_root_guide", "vip_root_paid", "vip_promo", "vip_channel"],
             }
             markup = InlineKeyboardMarkup(row_width=1)
-            for k in groups.get(cat, []):
+            for k in groups.get(cat_id, []):
                 markup.add(InlineKeyboardButton(EDITABLE_LABELS[k], callback_data=f"admedit_{k}"))
-            for it in bot_data["cat_items"].get(cat, []):
+            for it in bot_data["cat_items"].get(cat_id, []):
                 markup.add(InlineKeyboardButton(f"✨ {it['title']}", callback_data=f"admedit_{it['id']}"))
-            markup.add(InlineKeyboardButton("➕ إضافة زر / منتج جديد هنا", callback_data=f"admadd_{cat}"))
-            if cat.startswith("ccat_"):
-                markup.add(InlineKeyboardButton("🗑️ حذف هذا القسم بالكامل", callback_data=f"admdelcat_{cat}"))
+            markup.add(InlineKeyboardButton("➕ إضافة زر / منتج جديد هنا", callback_data=f"admadd_{cat_id}"))
+            if cat_id.startswith("ccat_"):
+                markup.add(InlineKeyboardButton("🔐 وضع / تغيير كود قفل للقسم", callback_data=f"admcatcode_{cat_id}"))
+                markup.add(InlineKeyboardButton("🔓 إلغاء قفل الكود", callback_data=f"admcatnocode_{cat_id}"))
+                markup.add(InlineKeyboardButton("🗑️ حذف هذا القسم بالكامل", callback_data=f"admdelcat_{cat_id}"))
             markup.add(InlineKeyboardButton("🔙 رجوع", callback_data="adm_home"))
             bot.edit_message_text("اختر العنصر لتعديله أو أضف زراً جديداً:", chat_id=call.message.chat.id, message_id=call.message.message_id, reply_markup=markup)
             return
@@ -1120,6 +1196,7 @@ def handle_callbacks(call):
 
     if call.data == "menu_lang":
         waiting_for_ff_code.pop(user_id, None)
+        waiting_for_cat_code.pop(user_id, None)
         render_screen(call.message.chat.id, t["menu_lang_title"], lang_menu_keyboard(lang, show_back=True), call.message)
         return
 
@@ -1134,15 +1211,19 @@ def handle_callbacks(call):
 
     if call.data == "menu_ff":
         waiting_for_ff_code.pop(user_id, None)
+        waiting_for_cat_code.pop(user_id, None)
         render_screen(call.message.chat.id, t["menu_ff_title"], ff_menu_keyboard(lang), call.message)
     elif call.data == "menu_phone":
         waiting_for_ff_code.pop(user_id, None)
+        waiting_for_cat_code.pop(user_id, None)
         render_screen(call.message.chat.id, t["menu_phone_title"], phone_menu_keyboard(lang), call.message)
     elif call.data == "menu_vip":
         waiting_for_ff_code.pop(user_id, None)
+        waiting_for_cat_code.pop(user_id, None)
         render_screen(call.message.chat.id, t["menu_vip_title"], vip_menu_keyboard(lang), call.message)
     elif call.data == "menu_payment":
         waiting_for_ff_code.pop(user_id, None)
+        waiting_for_cat_code.pop(user_id, None)
         cfg = get_item_cfg("menu_payment")
         text = cfg.get("text") or t["payment"]
         markup = InlineKeyboardMarkup(row_width=1)
@@ -1155,11 +1236,13 @@ def handle_callbacks(call):
         render_screen(call.message.chat.id, text, markup, call.message, key="menu_payment")
     elif call.data == "back_main":
         waiting_for_ff_code.pop(user_id, None)
+        waiting_for_cat_code.pop(user_id, None)
         cfg = get_item_cfg("welcome")
         text = cfg.get("text") or t["welcome"]
         render_screen(call.message.chat.id, text, main_menu_keyboard(lang), call.message, key="welcome")
     elif call.data.startswith("ccat_"):
-        cat = next((c for c in bot_data["custom_cats"] if c["id"] == call.data), None)
+        waiting_for_cat_code.pop(user_id, None)
+        cat = find_custom_cat(call.data)
         if not cat:
             return
         markup = InlineKeyboardMarkup(row_width=1)
@@ -1171,15 +1254,17 @@ def handle_callbacks(call):
         cat_id, it = find_custom_item(call.data)
         if not it:
             return
-        cfg = get_item_cfg(call.data)
-        text = cfg.get("text") or (f"<b>{it['title']}</b>" + t["contact"])
-        markup = InlineKeyboardMarkup(row_width=1)
-        if cfg.get("url"):
-            markup.add(InlineKeyboardButton("🔗 فتح الرابط", url=cfg["url"]))
-        markup.add(InlineKeyboardButton(t["btn_chat_admin"], url=ADMIN_URL))
-        back_cb = f"menu_{cat_id}" if cat_id in ("ff", "phone", "vip") else cat_id
-        markup.add(InlineKeyboardButton(t["btn_back_cat"], callback_data=back_cb))
-        markup.add(InlineKeyboardButton(t["btn_back_main"], callback_data="back_main"))
+        if cat_id == "ff" and user_id not in ff_unlocked_users:
+            waiting_for_ff_code[user_id] = call.data
+            render_screen(call.message.chat.id, t["ask_ff_code"], ff_code_prompt_markup(lang), call.message)
+            return
+        cat = find_custom_cat(cat_id)
+        if cat and cat.get("code") and user_id not in custom_unlocked.get(cat_id, set()):
+            waiting_for_cat_code[user_id] = {"cat_id": cat_id, "item_id": call.data}
+            render_screen(call.message.chat.id, t["ask_ff_code"], ff_code_prompt_markup(lang, back_cb=cat_id), call.message)
+            return
+
+        text, markup = get_custom_item_data(lang, call.data)
         render_screen(call.message.chat.id, text, markup, call.message, key=call.data)
     elif call.data in t["ff_items"]:
         if user_id not in ff_unlocked_users:
