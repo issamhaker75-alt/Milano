@@ -16,7 +16,7 @@ bot = telebot.TeleBot(BOT_TOKEN)
 
 user_langs = {}
 ff_unlocked_users = set()
-waiting_for_ff_code = {}  # user_id -> item_key
+waiting_for_ff_code = {}
 
 
 def get_lang(user_id: int) -> str:
@@ -31,17 +31,10 @@ TEXTS = {
         "sub_ok": "تم التحقق من الاشتراك بنجاح ✅",
         "sub_fail": "❌ لم تشترك في القناة بعد! اشترك ثم أعد المحاولة.",
         "sub_alert": "يجب الاشتراك في القناة أولاً!",
-        "ask_ff_code": (
-            "🔐 <b>هذه الميزة مقفلة بكود!</b>\n\n"
-            "أرسل الكود الآن لفتح جميع ميزات قسم زيت فري فاير:\n\n"
-            f"اذا تريد الكود ما عليك التواصل فقط ب {ADMIN_USERNAME} ✅"
-        ),
-        "wrong_ff_code": (
-            "❌ <b>الكود غير صحيح، حاول مرة أخرى:</b>\n\n"
-            f"اذا تريد الكود ما عليك التواصل فقط ب {ADMIN_USERNAME} ✅"
-        ),
-        "ff_code_ok": "✅ <b>تم قبول الكود بنجاح! تم فتح قسم زيت فري فاير.</b>",
-        "btn_get_code": "💬 تواصل للحصول على الكود",
+        "ask_ff_code": f"🔐 <b>يجب عليك إدخال الكود.</b>\n\nتواصل مع الدعم: {ADMIN_USERNAME}",
+        "wrong_ff_code": f"❌ <b>الكود غير صحيح.</b>\n\nتواصل مع الدعم: {ADMIN_USERNAME}",
+        "ff_code_ok": "✅ <b>تم قبول الكود بنجاح!</b>",
+        "btn_get_code": "💬 تواصل مع الدعم",
         "welcome": (
             "👑 <b>مرحباً بكم في متجر MILANO VIP 🛑</b>\n\n"
             "✨ هنا لا تتعامل مع مجرد بوت عادي، بل مع <b>منصتك المتكاملة</b> لعالم الاحتراف!\n\n"
@@ -109,17 +102,10 @@ TEXTS = {
         "sub_ok": "تم التحقق من الاشتراك بنجاح ✅",
         "sub_fail": "❌ مازال ما اشتركتش في القناة! اشترك وعاود جرب.",
         "sub_alert": "لازم تشترك في القناة أولا!",
-        "ask_ff_code": (
-            "🔐 <b>هاد الميزة مقفولة بكود!</b>\n\n"
-            "ابعت الكود ضرك باش تفتح كامل ميزات قسم زيت فري فاير:\n\n"
-            f"اذا تحوس على الكود ما عليك غير تتواصل مع {ADMIN_USERNAME} ✅"
-        ),
-        "wrong_ff_code": (
-            "❌ <b>الكود غالط، عاود جرب:</b>\n\n"
-            f"اذا تحوس على الكود ما عليك غير تتواصل مع {ADMIN_USERNAME} ✅"
-        ),
-        "ff_code_ok": "✅ <b>تم قبول الكود بنجاح! تفتحلك قسم زيت فري فاير.</b>",
-        "btn_get_code": "💬 تواصل باش تدي الكود",
+        "ask_ff_code": f"🔐 <b>لازم تدخل الكود.</b>\n\nتواصل مع الدعم: {ADMIN_USERNAME}",
+        "wrong_ff_code": f"❌ <b>الكود غالط.</b>\n\nتواصل مع الدعم: {ADMIN_USERNAME}",
+        "ff_code_ok": "✅ <b>تم قبول الكود بنجاح!</b>",
+        "btn_get_code": "💬 تواصل مع الدعم",
         "welcome": (
             "👑 <b>مرحبا بيكم في سطور MILANO VIP 🛑</b>\n\n"
             "✨ هنا ما راكش مع بوت عادي، راك في <b>أقوى منصة متكاملة</b> للاحتراف!\n\n"
@@ -187,17 +173,10 @@ TEXTS = {
         "sub_ok": "Subscription verified successfully ✅",
         "sub_fail": "❌ You haven't subscribed yet! Join the channel and try again.",
         "sub_alert": "You must subscribe to the channel first!",
-        "ask_ff_code": (
-            "🔐 <b>This feature is locked with a code!</b>\n\n"
-            "Send the code now to unlock Free Fire features:\n\n"
-            f"To get the code, contact {ADMIN_USERNAME} ✅"
-        ),
-        "wrong_ff_code": (
-            "❌ <b>Incorrect code, please try again:</b>\n\n"
-            f"To get the code, contact {ADMIN_USERNAME} ✅"
-        ),
-        "ff_code_ok": "✅ <b>Code accepted! Free Fire section is now unlocked.</b>",
-        "btn_get_code": "💬 Contact to Get Code",
+        "ask_ff_code": f"🔐 <b>You must enter the code.</b>\n\nContact support: {ADMIN_USERNAME}",
+        "wrong_ff_code": f"❌ <b>Incorrect code.</b>\n\nContact support: {ADMIN_USERNAME}",
+        "ff_code_ok": "✅ <b>Code accepted!</b>",
+        "btn_get_code": "💬 Contact Support",
         "welcome": (
             "👑 <b>Welcome to MILANO VIP Store 🛑</b>\n\n"
             "✨ This is not just an ordinary bot — it's your <b>all-in-one platform</b> for pro gaming!\n\n"
@@ -265,17 +244,10 @@ TEXTS = {
         "sub_ok": "Abonnement vérifié avec succès ✅",
         "sub_fail": "❌ Vous n'êtes pas encore abonné ! Rejoignez la chaîne et réessayez.",
         "sub_alert": "Vous devez d'abord vous abonner à la chaîne !",
-        "ask_ff_code": (
-            "🔐 <b>Cette option est verrouillée par un code !</b>\n\n"
-            "Envoyez le code pour débloquer la section Free Fire :\n\n"
-            f"Pour obtenir le code, contactez {ADMIN_USERNAME} ✅"
-        ),
-        "wrong_ff_code": (
-            "❌ <b>Code incorrect, veuillez réessayer :</b>\n\n"
-            f"Pour obtenir le code, contactez {ADMIN_USERNAME} ✅"
-        ),
-        "ff_code_ok": "✅ <b>Code accepté ! La section Free Fire est débloquée.</b>",
-        "btn_get_code": "💬 Contacter pour le code",
+        "ask_ff_code": f"🔐 <b>Vous devez entrer le code.</b>\n\nContacter le support : {ADMIN_USERNAME}",
+        "wrong_ff_code": f"❌ <b>Code incorrect.</b>\n\nContacter le support : {ADMIN_USERNAME}",
+        "ff_code_ok": "✅ <b>Code accepté !</b>",
+        "btn_get_code": "💬 Contacter le support",
         "welcome": (
             "👑 <b>Bienvenue dans la boutique MILANO VIP 🛑</b>\n\n"
             "✨ Ici, ce n'est pas un simple bot, c'est votre <b>plateforme complète</b> pour les pros !\n\n"
@@ -343,17 +315,10 @@ TEXTS = {
         "sub_ok": "Suscripción verificada con éxito ✅",
         "sub_fail": "❌ ¡Aún no te has suscrito! Únete al canal e inténtalo de nuevo.",
         "sub_alert": "¡Debes suscribirte al canal primero!",
-        "ask_ff_code": (
-            "🔐 <b>¡Esta función está bloqueada con un código!</b>\n\n"
-            "Envía el código ahora para desbloquear la sección de Free Fire:\n\n"
-            f"Si quieres el código, contacta con {ADMIN_USERNAME} ✅"
-        ),
-        "wrong_ff_code": (
-            "❌ <b>Código incorrecto, inténtalo de nuevo:</b>\n\n"
-            f"Si quieres el código, contacta con {ADMIN_USERNAME} ✅"
-        ),
-        "ff_code_ok": "✅ <b>¡Código aceptado! Sección de Free Fire desbloqueada.</b>",
-        "btn_get_code": "💬 Contactar por el código",
+        "ask_ff_code": f"🔐 <b>Debes ingresar el código.</b>\n\nContactar soporte: {ADMIN_USERNAME}",
+        "wrong_ff_code": f"❌ <b>Código incorrecto.</b>\n\nContactar soporte: {ADMIN_USERNAME}",
+        "ff_code_ok": "✅ <b>¡Código aceptado!</b>",
+        "btn_get_code": "💬 Contactar soporte",
         "welcome": (
             "👑 <b>Bienvenido a la tienda MILANO VIP 🛑</b>\n\n"
             "✨ Esto no es un bot común, ¡es tu <b>plataforma todo en uno</b> para jugadores pro!\n\n"
@@ -421,17 +386,10 @@ TEXTS = {
         "sub_ok": "सब्सक्रिप्शन सफलतापूर्वक सत्यापित हो गया ✅",
         "sub_fail": "❌ आपने अभी तक सब्सक्राइब नहीं किया है! चैनल से जुड़ें और फिर कोशिश करें।",
         "sub_alert": "आपको पहले चैनल सब्सक्राइब करना होगा!",
-        "ask_ff_code": (
-            "🔐 <b>यह फीचर कोड से लॉक है!</b>\n\n"
-            "फ्री फायर सेक्शन अनलॉक करने के लिए कोड भेजें:\n\n"
-            f"कोड प्राप्त करने के लिए {ADMIN_USERNAME} से संपर्क करें ✅"
-        ),
-        "wrong_ff_code": (
-            "❌ <b>गलत कोड, कृपया फिर से प्रयास करें:</b>\n\n"
-            f"कोड प्राप्त करने के लिए {ADMIN_USERNAME} से संपर्क करें ✅"
-        ),
-        "ff_code_ok": "✅ <b>कोड स्वीकार कर लिया गया! फ्री फायर सेक्शन अनलॉक हो गया।</b>",
-        "btn_get_code": "💬 कोड के लिए संपर्क करें",
+        "ask_ff_code": f"🔐 <b>आपको कोड दर्ज करना होगा।</b>\n\nसपोर्ट से संपर्क करें: {ADMIN_USERNAME}",
+        "wrong_ff_code": f"❌ <b>गलत कोड।</b>\n\nसपोर्ट से संपर्क करें: {ADMIN_USERNAME}",
+        "ff_code_ok": "✅ <b>कोड स्वीकार कर लिया गया!</b>",
+        "btn_get_code": "💬 सपोर्ट से संपर्क करें",
         "welcome": (
             "👑 <b>MILANO VIP स्टोर में आपका स्वागत है 🛑</b>\n\n"
             "✨ यह कोई साधारण बॉट नहीं है, बल्कि प्रो गेमिंग के लिए आपका <b>ऑल-इन-वन प्लेटफॉर्म</b> है!\n\n"
@@ -528,18 +486,19 @@ def main_menu_keyboard(lang: str) -> InlineKeyboardMarkup:
     return markup
 
 
-def lang_menu_keyboard(lang: str) -> InlineKeyboardMarkup:
-    t = TEXTS[lang]
+def lang_menu_keyboard(lang: str = "ar", show_back: bool = True) -> InlineKeyboardMarkup:
+    prefix = "set_lang_" if show_back else "init_lang_"
     markup = InlineKeyboardMarkup(row_width=2)
     markup.add(
-        InlineKeyboardButton("🇺🇸 إنجليزي", callback_data="set_lang_en"),
-        InlineKeyboardButton("🇩🇿 جزائري", callback_data="set_lang_dz"),
-        InlineKeyboardButton("🇸🇦 عربية فصحى", callback_data="set_lang_ar"),
-        InlineKeyboardButton("🇫🇷 فرنسية", callback_data="set_lang_fr"),
-        InlineKeyboardButton("🇪🇸 إسبانية", callback_data="set_lang_es"),
-        InlineKeyboardButton("🇮🇳 هندي", callback_data="set_lang_hi"),
+        InlineKeyboardButton("🇺🇸 إنجليزي", callback_data=f"{prefix}en"),
+        InlineKeyboardButton("🇩🇿 جزائري", callback_data=f"{prefix}dz"),
+        InlineKeyboardButton("🇸🇦 عربية فصحى", callback_data=f"{prefix}ar"),
+        InlineKeyboardButton("🇫🇷 فرنسية", callback_data=f"{prefix}fr"),
+        InlineKeyboardButton("🇪🇸 إسبانية", callback_data=f"{prefix}es"),
+        InlineKeyboardButton("🇮🇳 هندي", callback_data=f"{prefix}hi"),
     )
-    markup.add(InlineKeyboardButton(t["btn_back_main"], callback_data="back_main"))
+    if show_back:
+        markup.add(InlineKeyboardButton(TEXTS[lang]["btn_back_main"], callback_data="back_main"))
     return markup
 
 
@@ -594,6 +553,15 @@ def ff_code_prompt_markup(lang: str) -> InlineKeyboardMarkup:
     return markup
 
 
+def send_initial_language_menu(chat_id: int):
+    bot.send_message(
+        chat_id,
+        "🌐 <b>اختر لغتك / Choose your language:</b>",
+        parse_mode="HTML",
+        reply_markup=lang_menu_keyboard(show_back=False),
+    )
+
+
 def send_welcome(chat_id: int, user_id: int):
     lang = get_lang(user_id)
     try:
@@ -625,7 +593,7 @@ def handle_start(message):
         )
         return
 
-    send_welcome(message.chat.id, user_id)
+    send_initial_language_menu(message.chat.id)
 
 
 @bot.message_handler(func=lambda message: message.from_user.id in waiting_for_ff_code)
@@ -663,13 +631,21 @@ def handle_callbacks(call):
         if is_subscribed(user_id):
             bot.answer_callback_query(call.id, t["sub_ok"])
             bot.delete_message(call.message.chat.id, call.message.message_id)
-            send_welcome(call.message.chat.id, user_id)
+            send_initial_language_menu(call.message.chat.id)
         else:
             bot.answer_callback_query(call.id, t["sub_fail"], show_alert=True)
         return
 
     if not is_subscribed(user_id):
         bot.answer_callback_query(call.id, t["sub_alert"], show_alert=True)
+        return
+
+    if call.data.startswith("init_lang_"):
+        new_lang = call.data.replace("init_lang_", "")
+        if new_lang in TEXTS:
+            user_langs[user_id] = new_lang
+            bot.delete_message(call.message.chat.id, call.message.message_id)
+            send_welcome(call.message.chat.id, user_id)
         return
 
     if call.data == "menu_lang":
@@ -679,7 +655,7 @@ def handle_callbacks(call):
             chat_id=call.message.chat.id,
             message_id=call.message.message_id,
             parse_mode="HTML",
-            reply_markup=lang_menu_keyboard(lang),
+            reply_markup=lang_menu_keyboard(lang, show_back=True),
         )
         return
 
@@ -725,89 +701,4 @@ def handle_callbacks(call):
         )
     elif call.data == "menu_payment":
         waiting_for_ff_code.pop(user_id, None)
-        markup = InlineKeyboardMarkup(row_width=1)
-        markup.add(
-            InlineKeyboardButton(t["btn_pay_chat"], url=ADMIN_URL),
-            InlineKeyboardButton(t["btn_back_main"], callback_data="back_main"),
-        )
-        bot.edit_message_text(
-            t["payment"],
-            chat_id=call.message.chat.id,
-            message_id=call.message.message_id,
-            parse_mode="HTML",
-            reply_markup=markup,
-        )
-    elif call.data == "back_main":
-        waiting_for_ff_code.pop(user_id, None)
-        bot.edit_message_text(
-            t["welcome"],
-            chat_id=call.message.chat.id,
-            message_id=call.message.message_id,
-            parse_mode="HTML",
-            reply_markup=main_menu_keyboard(lang),
-        )
-    elif call.data in t["ff_items"]:
-        if user_id not in ff_unlocked_users:
-            waiting_for_ff_code[user_id] = call.data
-            bot.edit_message_text(
-                t["ask_ff_code"],
-                chat_id=call.message.chat.id,
-                message_id=call.message.message_id,
-                parse_mode="HTML",
-                reply_markup=ff_code_prompt_markup(lang),
-            )
-            return
-
-        bot.edit_message_text(
-            f"<b>{t['ff_items'][call.data]}</b>" + t["contact"],
-            chat_id=call.message.chat.id,
-            message_id=call.message.message_id,
-            parse_mode="HTML",
-            reply_markup=ff_item_markup(lang),
-        )
-    elif call.data in t["phone_fixes"]:
-        markup = InlineKeyboardMarkup(row_width=1)
-        markup.add(
-            InlineKeyboardButton(t["btn_chat_support"], url=SUPPORT_URL),
-            InlineKeyboardButton(t["btn_back_phone"], callback_data="menu_phone"),
-            InlineKeyboardButton(t["btn_back_main"], callback_data="back_main"),
-        )
-        bot.edit_message_text(
-            f"<b>{t['phone_fixes'][call.data]}</b>" + t["support_contact"],
-            chat_id=call.message.chat.id,
-            message_id=call.message.message_id,
-            parse_mode="HTML",
-            reply_markup=markup,
-        )
-    elif call.data == "vip_root_guide":
-        markup = InlineKeyboardMarkup(row_width=1)
-        markup.add(
-            InlineKeyboardButton(t["btn_open_guide"], url=ROOT_GUIDE_URL),
-            InlineKeyboardButton(t["btn_back_vip"], callback_data="menu_vip"),
-            InlineKeyboardButton(t["btn_back_main"], callback_data="back_main"),
-        )
-        bot.edit_message_text(
-            t["vip_guide_text"],
-            chat_id=call.message.chat.id,
-            message_id=call.message.message_id,
-            parse_mode="HTML",
-            reply_markup=markup,
-        )
-    elif call.data == "vip_root_paid":
-        markup = InlineKeyboardMarkup(row_width=1)
-        markup.add(
-            InlineKeyboardButton(t["btn_chat_admin"], url=ADMIN_URL),
-            InlineKeyboardButton(t["btn_back_vip"], callback_data="menu_vip"),
-            InlineKeyboardButton(t["btn_back_main"], callback_data="back_main"),
-        )
-        bot.edit_message_text(
-            t["vip_paid_title"] + t["contact"],
-            chat_id=call.message.chat.id,
-            message_id=call.message.message_id,
-            parse_mode="HTML",
-            reply_markup=markup,
-        )
-
-
-print("Bot is running...")
-bot.infinity_polling()
+        markup = InlineKeyboardMarkup
