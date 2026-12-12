@@ -1,23 +1,68 @@
+import json
+import os
 import telebot
 from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton
 
 BOT_TOKEN = "8883896005:AAFMQfV5MjQLyh-bdTVYAAzzIaibzrWsGLE"
-FF_CODE = "MILANO-333"
-CHANNEL_USERNAME = "@MILANO_OFFICIEL"
-CHANNEL_URL = "https://t.me/MILANO_OFFICIEL"
+ADMIN_ID = 0  # اختياري: ضع رقم الـ ID الخاص بك هنا من @userinfobot
 ADMIN_USERNAME = "@Milanovcx"
 ADMIN_URL = "https://t.me/Milanovcx"
+CHANNEL_USERNAME = "@MILANO_OFFICIEL"
+CHANNEL_URL = "https://t.me/MILANO_OFFICIEL"
 SUPPORT_USERNAME = "@kamatchou_officiel"
 SUPPORT_URL = "https://t.me/kamatchou_officiel"
-ROOT_GUIDE_URL = "https://t.me/c/6075281616/3"
-PANEL_SH_URL = "https://www.mediafire.com/file/eccdxi0rhldiwfq/renaneoncute_%25281%2529.sh/file"
 START_IMAGE = "start.png"
+DATA_FILE = "bot_data.json"
 
+DEFAULT_DATA = {
+    "ff_code": "MILANO-333",
+    "panel_sh_url": "https://www.mediafire.com/file/eccdxi0rhldiwfq/renaneoncute_%25281%2529.sh/file",
+    "root_guide_url": "https://t.me/c/6075281616/3",
+    "panel_video_id": "",
+    "root_video_id": "",
+    "users": [],
+}
+
+
+def load_data() -> dict:
+    if os.path.exists(DATA_FILE):
+        try:
+            with open(DATA_FILE, "r", encoding="utf-8") as f:
+                saved = json.load(f)
+                for k, v in DEFAULT_DATA.items():
+                    saved.setdefault(k, v)
+                return saved
+        except Exception:
+            pass
+    return DEFAULT_DATA.copy()
+
+
+def save_data(data: dict):
+    with open(DATA_FILE, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+
+bot_data = load_data()
 bot = telebot.TeleBot(BOT_TOKEN)
 
 user_langs = {}
 ff_unlocked_users = set()
 waiting_for_ff_code = {}
+admin_states = {}  # admin_id -> action
+
+
+def is_admin(user) -> bool:
+    if ADMIN_ID and user.id == ADMIN_ID:
+        return True
+    if user.username and user.username.lower() == ADMIN_USERNAME.lstrip("@").lower():
+        return True
+    return False
+
+
+def register_user(user_id: int):
+    if user_id not in bot_data["users"]:
+        bot_data["users"].append(user_id)
+        save_data(bot_data)
 
 
 def get_lang(user_id: int) -> str:
@@ -37,7 +82,6 @@ TEXTS = {
         "ff_code_ok": "✅ <b>تم قبول الكود بنجاح!</b>",
         "btn_get_code": "💬 تواصل مع الدعم",
         "btn_download_sh": "📥 تحميل الملف (MediaFire)",
-        "panel_sh_text": f"<b>ملفات بانل بصيغة sh 🔵 | مجاني ☑️</b>\n\nرابط التحميل:\n{PANEL_SH_URL}",
         "welcome": (
             "👑 <b>مرحباً بكم في متجر MILANO VIP 🛑</b>\n\n"
             "✨ هنا لا تتعامل مع مجرد بوت عادي، بل مع <b>منصتك المتكاملة</b> لعالم الاحتراف!\n\n"
@@ -79,7 +123,6 @@ TEXTS = {
         "btn_chat_support": "💬 مراسلة الدعم الفني مباشرة",
         "btn_pay_chat": "💬 تواصل لإتمام الدفع",
         "btn_open_guide": "📖 فتح الشرح والتطبيقين",
-        "vip_guide_text": f"<b>كيفية تفعيل روت بشرح والتطبيقين ✅</b>\n\nاضغط على الرابط أو الزر بالأسفل لفتح الشرح والتطبيقين:\n{ROOT_GUIDE_URL}",
         "vip_paid_title": "<b>تفعيل الروت مع محادثتي انا وبدون اي مشاكل (مدفوع) ✅</b>",
         "ff_items": {
             "item_brute": "زيت بروت بدون باند ولا بلاك ليست | مدفوع ✅",
@@ -112,7 +155,6 @@ TEXTS = {
         "ff_code_ok": "✅ <b>تم قبول الكود بنجاح!</b>",
         "btn_get_code": "💬 تواصل مع الدعم",
         "btn_download_sh": "📥 تحميل الملف (MediaFire)",
-        "panel_sh_text": f"<b>ملفات بانل بصيغة sh 🔵 | مجاني ☑️</b>\n\nرابط التحميل:\n{PANEL_SH_URL}",
         "welcome": (
             "👑 <b>مرحبا بيكم في سطور MILANO VIP 🛑</b>\n\n"
             "✨ هنا ما راكش مع بوت عادي، راك في <b>أقوى منصة متكاملة</b> للاحتراف!\n\n"
@@ -154,7 +196,6 @@ TEXTS = {
         "btn_chat_support": "💬 راسل الدعم الفني ديريكت",
         "btn_pay_chat": "💬 تواصل باش تخلص",
         "btn_open_guide": "📖 فتح الشرح والتطبيقين",
-        "vip_guide_text": f"<b>كيفاش تفعّل الروت بالشرح والتطبيقين ✅</b>\n\nاضغط على الليان ولا الزر لتحت باش تشوف الشرح:\n{ROOT_GUIDE_URL}",
         "vip_paid_title": "<b>تفعيل الروت معايا فالبريفي وبلا حتى مشاكل (مدفوع) ✅</b>",
         "ff_items": {
             "item_brute": "زيت بروت بلا باند ولا بلاك ليست | مدفوع ✅",
@@ -187,7 +228,6 @@ TEXTS = {
         "ff_code_ok": "✅ <b>Code accepted!</b>",
         "btn_get_code": "💬 Contact Support",
         "btn_download_sh": "📥 Download File (MediaFire)",
-        "panel_sh_text": f"<b>Panel .sh Files 🔵 | Free ☑️</b>\n\nDownload link:\n{PANEL_SH_URL}",
         "welcome": (
             "👑 <b>Welcome to MILANO VIP Store 🛑</b>\n\n"
             "✨ This is not just an ordinary bot — it's your <b>all-in-one platform</b> for pro gaming!\n\n"
@@ -229,7 +269,6 @@ TEXTS = {
         "btn_chat_support": "💬 Message Support Directly",
         "btn_pay_chat": "💬 Contact to Pay",
         "btn_open_guide": "📖 Open Guide & Apps",
-        "vip_guide_text": f"<b>How to Enable Root (Guide + 2 Apps) ✅</b>\n\nClick the link or button below to open the guide and apps:\n{ROOT_GUIDE_URL}",
         "vip_paid_title": "<b>Root Activation via Direct Chat (Paid) ✅</b>",
         "ff_items": {
             "item_brute": "Brute File (No Ban / No Blacklist) | Paid ✅",
@@ -262,7 +301,6 @@ TEXTS = {
         "ff_code_ok": "✅ <b>Code accepté !</b>",
         "btn_get_code": "💬 Contacter le support",
         "btn_download_sh": "📥 Télécharger le fichier (MediaFire)",
-        "panel_sh_text": f"<b>Fichiers Panel .sh 🔵 | Gratuit ☑️</b>\n\nLien de téléchargement :\n{PANEL_SH_URL}",
         "welcome": (
             "👑 <b>Bienvenue dans la boutique MILANO VIP 🛑</b>\n\n"
             "✨ Ici, ce n'est pas un simple bot, c'est votre <b>plateforme complète</b> pour les pros !\n\n"
@@ -304,7 +342,6 @@ TEXTS = {
         "btn_chat_support": "💬 Contacter le Support",
         "btn_pay_chat": "💬 Contacter pour payer",
         "btn_open_guide": "📖 Ouvrir le guide & apps",
-        "vip_guide_text": f"<b>Comment activer le Root (Guide + 2 Apps) ✅</b>\n\nCliquez sur le lien ou le bouton ci-dessous :\n{ROOT_GUIDE_URL}",
         "vip_paid_title": "<b>Activation du Root avec moi en privé sans problème (Payant) ✅</b>",
         "ff_items": {
             "item_brute": "Fichier Brute (Sans Ban / Sans Blacklist) | Payant ✅",
@@ -337,7 +374,6 @@ TEXTS = {
         "ff_code_ok": "✅ <b>¡Código aceptado!</b>",
         "btn_get_code": "💬 Contactar soporte",
         "btn_download_sh": "📥 Descargar archivo (MediaFire)",
-        "panel_sh_text": f"<b>Archivos Panel .sh 🔵 | Gratis ☑️</b>\n\nEnlace de descarga:\n{PANEL_SH_URL}",
         "welcome": (
             "👑 <b>Bienvenido a la tienda MILANO VIP 🛑</b>\n\n"
             "✨ Esto no es un bot común, ¡es tu <b>plataforma todo en uno</b> para jugadores pro!\n\n"
@@ -379,7 +415,6 @@ TEXTS = {
         "btn_chat_support": "💬 Escribir al Soporte",
         "btn_pay_chat": "💬 Contactar para pagar",
         "btn_open_guide": "📖 Abrir guía y apps",
-        "vip_guide_text": f"<b>Cómo activar Root (Guía + 2 Apps) ✅</b>\n\nHaz clic en el enlace o botón de abajo:\n{ROOT_GUIDE_URL}",
         "vip_paid_title": "<b>Activación de Root conmigo en privado sin problemas (De pago) ✅</b>",
         "ff_items": {
             "item_brute": "Archivo Brute (Sin Ban / Sin Blacklist) | De pago ✅",
@@ -412,7 +447,6 @@ TEXTS = {
         "ff_code_ok": "✅ <b>कोड स्वीकार कर लिया गया!</b>",
         "btn_get_code": "💬 सपोर्ट से संपर्क करें",
         "btn_download_sh": "📥 फ़ाइल डाउनलोड करें (MediaFire)",
-        "panel_sh_text": f"<b>Panel .sh फाइलें 🔵 | फ्री ☑️</b>\n\nडाउनलोड लिंक:\n{PANEL_SH_URL}",
         "welcome": (
             "👑 <b>MILANO VIP स्टोर में आपका स्वागत है 🛑</b>\n\n"
             "✨ यह कोई साधारण बॉट नहीं है, बल्कि प्रो गेमिंग के लिए आपका <b>ऑल-इन-वन प्लेटफॉर्म</b> है!\n\n"
@@ -454,7 +488,6 @@ TEXTS = {
         "btn_chat_support": "💬 सपोर्ट को सीधा मैसेज करें",
         "btn_pay_chat": "💬 भुगतान के लिए संपर्क करें",
         "btn_open_guide": "📖 गाइड और ऐप्स खोलें",
-        "vip_guide_text": f"<b>Root कैसे सक्रिय करें (गाइड + 2 ऐप्स) ✅</b>\n\nगाइड और ऐप्स खोलने के लिए नीचे दिए गए लिंक या बटन पर क्लिक करें:\n{ROOT_GUIDE_URL}",
         "vip_paid_title": "<b>बिना किसी समस्या के सीधे चैट से Root एक्टिवेशन (पेड) ✅</b>",
         "ff_items": {
             "item_brute": "Brute फाइल (No Ban / No Blacklist) | पेड ✅",
@@ -558,16 +591,31 @@ def vip_menu_keyboard(lang: str) -> InlineKeyboardMarkup:
     return markup
 
 
+def admin_panel_keyboard() -> InlineKeyboardMarkup:
+    markup = InlineKeyboardMarkup(row_width=1)
+    markup.add(
+        InlineKeyboardButton("🔑 تغيير كود زيت فري فاير", callback_data="adm_set_code"),
+        InlineKeyboardButton("🔗 تغيير رابط ملف sh (MediaFire)", callback_data="adm_set_sh"),
+        InlineKeyboardButton("📖 تغيير رابط شرح الروت", callback_data="adm_set_root_url"),
+        InlineKeyboardButton("🎥 إضافة/تغيير فيديو ملف sh", callback_data="adm_set_sh_video"),
+        InlineKeyboardButton("🎬 إضافة/تغيير فيديو شرح الروت", callback_data="adm_set_root_video"),
+        InlineKeyboardButton("📢 إذاعة رسالة لكل المستخدمين", callback_data="adm_broadcast"),
+        InlineKeyboardButton("📊 إحصائيات وإعدادات البوت", callback_data="adm_stats"),
+    )
+    return markup
+
+
 def get_ff_item_response(lang: str, item_key: str):
     t = TEXTS[lang]
     markup = InlineKeyboardMarkup(row_width=1)
     if item_key == "item_panel":
+        url = bot_data["panel_sh_url"]
         markup.add(
-            InlineKeyboardButton(t["btn_download_sh"], url=PANEL_SH_URL),
+            InlineKeyboardButton(t["btn_download_sh"], url=url),
             InlineKeyboardButton(t["btn_back_ff"], callback_data="menu_ff"),
             InlineKeyboardButton(t["btn_back_main"], callback_data="back_main"),
         )
-        return t["panel_sh_text"], markup
+        return f"<b>{t['ff_items']['item_panel']}</b>\n\n{url}", markup
 
     markup.add(
         InlineKeyboardButton(t["btn_chat_admin"], url=ADMIN_URL),
@@ -613,10 +661,25 @@ def send_welcome(chat_id: int, user_id: int):
     )
 
 
+@bot.message_handler(commands=["admin"])
+def handle_admin(message):
+    if not is_admin(message.from_user):
+        return
+    admin_states.pop(message.from_user.id, None)
+    bot.send_message(
+        message.chat.id,
+        "⚙️ <b>لوحة تحكم الأدمن - MILANO VIP</b>\n\nاختر ما تريد تعديله:",
+        parse_mode="HTML",
+        reply_markup=admin_panel_keyboard(),
+    )
+
+
 @bot.message_handler(commands=["start"])
 def handle_start(message):
     user_id = message.from_user.id
+    register_user(user_id)
     waiting_for_ff_code.pop(user_id, None)
+    admin_states.pop(user_id, None)
     lang = get_lang(user_id)
 
     if not is_subscribed(user_id):
@@ -631,16 +694,76 @@ def handle_start(message):
     send_initial_language_menu(message.chat.id)
 
 
+@bot.message_handler(content_types=["video"])
+def handle_admin_video(message):
+    if not is_admin(message.from_user):
+        return
+
+    user_id = message.from_user.id
+    file_id = message.video.file_id
+    state = admin_states.pop(user_id, None)
+
+    if state == "adm_set_sh_video":
+        bot_data["panel_video_id"] = file_id
+        save_data(bot_data)
+        bot.reply_to(message, "✅ تم حفظ الفيديو لقسم <b>ملفات بانل sh</b> بنجاح!", parse_mode="HTML")
+    elif state == "adm_set_root_video":
+        bot_data["root_video_id"] = file_id
+        save_data(bot_data)
+        bot.reply_to(message, "✅ تم حفظ الفيديو لقسم <b>شرح الروت</b> بنجاح!", parse_mode="HTML")
+    else:
+        bot.reply_to(message, f"🎥 <b>File ID للفيديو:</b>\n<code>{file_id}</code>", parse_mode="HTML")
+
+
+@bot.message_handler(func=lambda message: is_admin(message.from_user) and message.from_user.id in admin_states)
+def handle_admin_text_input(message):
+    user_id = message.from_user.id
+    state = admin_states.pop(user_id)
+    text = (message.text or "").strip()
+
+    if not text:
+        bot.reply_to(message, "❌ أرسل نصاً صالحاً.")
+        return
+
+    if state == "adm_set_code":
+        bot_data["ff_code"] = text
+        ff_unlocked_users.clear()
+        save_data(bot_data)
+        bot.reply_to(message, f"✅ تم تغيير كود زيت فري فاير إلى: <code>{text}</code>", parse_mode="HTML")
+    elif state == "adm_set_sh":
+        bot_data["panel_sh_url"] = text
+        save_data(bot_data)
+        bot.reply_to(message, f"✅ تم تحديث رابط ملف sh إلى:\n{text}")
+    elif state == "adm_set_root_url":
+        bot_data["root_guide_url"] = text
+        save_data(bot_data)
+        bot.reply_to(message, f"✅ تم تحديث رابط شرح الروت إلى:\n{text}")
+    elif state == "adm_broadcast":
+        sent = 0
+        for uid in bot_data["users"]:
+            try:
+                bot.send_message(uid, text)
+                sent += 1
+            except Exception:
+                pass
+        bot.reply_to(message, f"📢 تم إرسال الرسالة إلى <b>{sent}</b> مستخدم.", parse_mode="HTML")
+
+
 @bot.message_handler(func=lambda message: message.from_user.id in waiting_for_ff_code)
 def handle_ff_code_input(message):
     user_id = message.from_user.id
     lang = get_lang(user_id)
     t = TEXTS[lang]
 
-    if message.text and message.text.strip() == FF_CODE:
+    if message.text and message.text.strip() == bot_data["ff_code"]:
         item_key = waiting_for_ff_code.pop(user_id)
         ff_unlocked_users.add(user_id)
         bot.send_message(message.chat.id, t["ff_code_ok"], parse_mode="HTML")
+        if item_key == "item_panel" and bot_data["panel_video_id"]:
+            try:
+                bot.send_video(message.chat.id, bot_data["panel_video_id"])
+            except Exception:
+                pass
         text, markup = get_ff_item_response(lang, item_key)
         bot.send_message(
             message.chat.id,
@@ -660,8 +783,69 @@ def handle_ff_code_input(message):
 @bot.callback_query_handler(func=lambda call: True)
 def handle_callbacks(call):
     user_id = call.from_user.id
+    register_user(user_id)
     lang = get_lang(user_id)
     t = TEXTS[lang]
+
+    # أوامر لوحة الأدمن
+    if call.data.startswith("adm_"):
+        if not is_admin(call.from_user):
+            bot.answer_callback_query(call.id, "⛔ للأدمن فقط", show_alert=True)
+            return
+
+        if call.data == "adm_cancel":
+            admin_states.pop(user_id, None)
+            bot.edit_message_text(
+                "⚙️ <b>لوحة تحكم الأدمن - MILANO VIP</b>\n\nاختر ما تريد تعديله:",
+                chat_id=call.message.chat.id,
+                message_id=call.message.message_id,
+                parse_mode="HTML",
+                reply_markup=admin_panel_keyboard(),
+            )
+            return
+
+        if call.data == "adm_stats":
+            sh_vid = "✅ موجود" if bot_data["panel_video_id"] else "❌ غير مضاف"
+            rt_vid = "✅ موجود" if bot_data["root_video_id"] else "❌ غير مضاف"
+            stats_text = (
+                "📊 <b>إحصائيات وإعدادات البوت:</b>\n\n"
+                f"👥 عدد المستخدمين: <b>{len(bot_data['users'])}</b>\n"
+                f"🔑 الكود الحالي: <code>{bot_data['ff_code']}</code>\n"
+                f"🎥 فيديو ملف sh: {sh_vid}\n"
+                f"🎬 فيديو شرح الروت: {rt_vid}\n"
+                f"🔗 رابط sh: {bot_data['panel_sh_url']}\n"
+                f"📖 رابط الروت: {bot_data['root_guide_url']}"
+            )
+            markup = InlineKeyboardMarkup()
+            markup.add(InlineKeyboardButton("🔙 رجوع للوحة الأدمن", callback_data="adm_cancel"))
+            bot.edit_message_text(
+                stats_text,
+                chat_id=call.message.chat.id,
+                message_id=call.message.message_id,
+                parse_mode="HTML",
+                reply_markup=markup,
+            )
+            return
+
+        prompts = {
+            "adm_set_code": "🔑 أرسل الكود الجديد لقسم زيت فري فاير:",
+            "adm_set_sh": "🔗 أرسل الرابط الجديد لملف sh:",
+            "adm_set_root_url": "📖 أرسل الرابط الجديد لشرح الروت:",
+            "adm_set_sh_video": "🎥 أرسل الآن الفيديو الخاص بملف sh:",
+            "adm_set_root_video": "🎬 أرسل الآن الفيديو الخاص بشرح الروت:",
+            "adm_broadcast": "📢 أرسل الرسالة التي تريد إذاعتها لجميع المستخدمين:",
+        }
+        if call.data in prompts:
+            admin_states[user_id] = call.data
+            markup = InlineKeyboardMarkup()
+            markup.add(InlineKeyboardButton("❌ إلغاء", callback_data="adm_cancel"))
+            bot.edit_message_text(
+                prompts[call.data],
+                chat_id=call.message.chat.id,
+                message_id=call.message.message_id,
+                reply_markup=markup,
+            )
+        return
 
     if call.data == "check_sub":
         if is_subscribed(user_id):
@@ -770,6 +954,11 @@ def handle_callbacks(call):
             )
             return
 
+        if call.data == "item_panel" and bot_data["panel_video_id"]:
+            try:
+                bot.send_video(call.message.chat.id, bot_data["panel_video_id"])
+            except Exception:
+                pass
         text, markup = get_ff_item_response(lang, call.data)
         bot.edit_message_text(
             text,
@@ -793,14 +982,20 @@ def handle_callbacks(call):
             reply_markup=markup,
         )
     elif call.data == "vip_root_guide":
+        if bot_data["root_video_id"]:
+            try:
+                bot.send_video(call.message.chat.id, bot_data["root_video_id"])
+            except Exception:
+                pass
+        guide_url = bot_data["root_guide_url"]
         markup = InlineKeyboardMarkup(row_width=1)
         markup.add(
-            InlineKeyboardButton(t["btn_open_guide"], url=ROOT_GUIDE_URL),
+            InlineKeyboardButton(t["btn_open_guide"], url=guide_url),
             InlineKeyboardButton(t["btn_back_vip"], callback_data="menu_vip"),
             InlineKeyboardButton(t["btn_back_main"], callback_data="back_main"),
         )
         bot.edit_message_text(
-            t["vip_guide_text"],
+            f"<b>{t['vip_guide_btn']}</b>\n\n{guide_url}",
             chat_id=call.message.chat.id,
             message_id=call.message.message_id,
             parse_mode="HTML",
@@ -829,10 +1024,3 @@ def handle_callbacks(call):
 
 print("Bot is running...")
 bot.infinity_polling()
-bot.send_video(
-    call.message.chat.id,
-    "BAACAgIAAxkBAAI...",  # هنا تضع file_id
-    caption="🎥 شرح الطريقة مع الملف ✅",
-    reply_markup=markup
-)
-
