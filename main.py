@@ -18,8 +18,7 @@ DEFAULT_DATA = {
     "ff_code": "MILANO-333",
     "panel_sh_url": "https://www.mediafire.com/file/eccdxi0rhldiwfq/renaneoncute_%25281%2529.sh/file",
     "root_guide_url": "https://t.me/c/6075281616/3",
-    "panel_video_id": "",
-    "root_video_id": "",
+    "items": {},  # key -> {"text": "", "photo": "", "video": "", "url": ""}
     "users": [],
 }
 
@@ -30,11 +29,17 @@ def load_data() -> dict:
             with open(DATA_FILE, "r", encoding="utf-8") as f:
                 saved = json.load(f)
                 for k, v in DEFAULT_DATA.items():
-                    saved.setdefault(k, v)
+                    saved.setdefault(k, v if not isinstance(v, dict) else {})
                 return saved
         except Exception:
             pass
-    return DEFAULT_DATA.copy()
+    return {
+        "ff_code": DEFAULT_DATA["ff_code"],
+        "panel_sh_url": DEFAULT_DATA["panel_sh_url"],
+        "root_guide_url": DEFAULT_DATA["root_guide_url"],
+        "items": {},
+        "users": [],
+    }
 
 
 def save_data(data: dict):
@@ -48,7 +53,7 @@ bot = telebot.TeleBot(BOT_TOKEN)
 user_langs = {}
 ff_unlocked_users = set()
 waiting_for_ff_code = {}
-admin_states = {}  # admin_id -> action
+admin_states = {}  # user_id -> {"action": str, "key": str}
 
 
 def is_admin(user) -> bool:
@@ -67,6 +72,17 @@ def register_user(user_id: int):
 
 def get_lang(user_id: int) -> str:
     return user_langs.get(user_id, "ar")
+
+
+def get_item_cfg(key: str) -> dict:
+    return bot_data["items"].get(key, {})
+
+
+def set_item_field(key: str, field: str, value: str):
+    if key not in bot_data["items"]:
+        bot_data["items"][key] = {}
+    bot_data["items"][key][field] = value
+    save_data(bot_data)
 
 
 TEXTS = {
@@ -91,6 +107,14 @@ TEXTS = {
             "• يقدم حلولاً فورية ومجربة لجميع مشاكل الهاتف واللعبة.\n"
             "• يتطور باستمرار خطوة بخطوة ليمنحك دائماً الأفضل والأقوى.\n\n"
             "👇 <i>اختر القسم الذي يناسبك من القائمة بالأسفل:</i>"
+        ),
+        "panel_card": (
+            "🔵 <b>ملفات بانل بصيغة sh | مجاني ☑️</b>\n"
+            "━━━━━━━━━━━━━━━━━━\n"
+            "🎥 <b>الشرح:</b> شاهد الفيديو بالاعلى لطريقة التركيب الصحيحة.\n"
+            "📥 <b>التحميل:</b> اضغط على زر التحميل بالأسفل لتنزيل الملف مباشرة.\n"
+            "━━━━━━━━━━━━━━━━━━\n"
+            "🔗 <b>الرابط:</b>\n{url}"
         ),
         "contact": f"\n\nتواصل معي في هذا حساب ابعتلي رسالة سوف يتم رد عليك في أقرب وقت ✅\nيوزر حساب {ADMIN_USERNAME}",
         "support_contact": f"\n\nتواصل مع هذا الحساب لحل مشكلتك وسيتم الرد عليك في أقرب وقت ✅\nيوزر حساب {SUPPORT_USERNAME}",
@@ -165,6 +189,14 @@ TEXTS = {
             "• يتطور خطوة بخطوة باش ديما تلقى الجديد والأقوى.\n\n"
             "👇 <i>خيّر القسم لي تحوس عليه من القائمة لتحت:</i>"
         ),
+        "panel_card": (
+            "🔵 <b>ملفات بانل بصيغة sh | مجاني ☑️</b>\n"
+            "━━━━━━━━━━━━━━━━━━\n"
+            "🎥 <b>الشرح:</b> تفرج الفيديو الفوق باش تفهم طريقة التركيب.\n"
+            "📥 <b>التحميل:</b> اضغط على الزر لتحت باش تحمل الملف ديريكت.\n"
+            "━━━━━━━━━━━━━━━━━━\n"
+            "🔗 <b>الرابط:</b>\n{url}"
+        ),
         "contact": f"\n\nتواصل معايا فهاد الكونط ابعثلي ميساج ونرد عليك في أقرب وقت ✅\nيوزر الكونط {ADMIN_USERNAME}",
         "support_contact": f"\n\nتواصل مع هاد الكونط باش يحلك المشكل وتلقى الرد في أقرب وقت ✅\nيوزر الكونط {SUPPORT_USERNAME}",
         "payment": (
@@ -237,6 +269,14 @@ TEXTS = {
             "• Provides instant, tested solutions for all phone & game issues.\n"
             "• Continuously updated step by step to always give you the best.\n\n"
             "👇 <i>Choose a category from the menu below:</i>"
+        ),
+        "panel_card": (
+            "🔵 <b>Panel .sh Files | Free ☑️</b>\n"
+            "━━━━━━━━━━━━━━━━━━\n"
+            "🎥 <b>Guide:</b> Watch the video above for setup steps.\n"
+            "📥 <b>Download:</b> Click the button below to get the file.\n"
+            "━━━━━━━━━━━━━━━━━━\n"
+            "🔗 <b>Link:</b>\n{url}"
         ),
         "contact": f"\n\nContact me on this account and send a message, I will reply as soon as possible ✅\nUsername: {ADMIN_USERNAME}",
         "support_contact": f"\n\nContact this support account to fix your issue, we will reply as soon as possible ✅\nUsername: {SUPPORT_USERNAME}",
@@ -311,6 +351,14 @@ TEXTS = {
             "• Mis à jour continuellement étape par étape pour toujours vous offrir le meilleur.\n\n"
             "👇 <i>Choisissez une catégorie dans le menu ci-dessous :</i>"
         ),
+        "panel_card": (
+            "🔵 <b>Fichiers Panel .sh | Gratuit ☑️</b>\n"
+            "━━━━━━━━━━━━━━━━━━\n"
+            "🎥 <b>Guide :</b> Regardez la vidéo ci-dessus.\n"
+            "📥 <b>Télécharger :</b> Cliquez sur le bouton ci-dessous.\n"
+            "━━━━━━━━━━━━━━━━━━\n"
+            "🔗 <b>Lien :</b>\n{url}"
+        ),
         "contact": f"\n\nContactez-moi sur ce compte et envoyez un message, je vous répondrai au plus vite ✅\nPseudo : {ADMIN_USERNAME}",
         "support_contact": f"\n\nContactez ce compte support pour résoudre votre problème rapidement ✅\nPseudo : {SUPPORT_USERNAME}",
         "payment": (
@@ -383,6 +431,14 @@ TEXTS = {
             "• Soluciones rápidas y probadas para todos los problemas del teléfono y del juego.\n"
             "• Actualizado paso a paso para ofrecerte siempre lo mejor.\n\n"
             "👇 <i>Elige una categoría en el menú de abajo:</i>"
+        ),
+        "panel_card": (
+            "🔵 <b>Archivos Panel .sh | Gratis ☑️</b>\n"
+            "━━━━━━━━━━━━━━━━━━\n"
+            "🎥 <b>Guía:</b> Mira el video de arriba para la instalación.\n"
+            "📥 <b>Descarga:</b> Haz clic en el botón de abajo.\n"
+            "━━━━━━━━━━━━━━━━━━\n"
+            "🔗 <b>Enlace:</b>\n{url}"
         ),
         "contact": f"\n\nContáctame en esta cuenta y envíame un mensaje, responderé lo antes posible ✅\nUsuario: {ADMIN_USERNAME}",
         "support_contact": f"\n\nContacta con esta cuenta de soporte para resolver tu problema lo antes posible ✅\nUsuario: {SUPPORT_USERNAME}",
@@ -457,6 +513,14 @@ TEXTS = {
             "• आपको हमेशा सर्वश्रेष्ठ देने के लिए लगातार अपडेट होता रहता है।\n\n"
             "👇 <i>नीचे दिए गए मेनू से अपनी श्रेणी चुनें:</i>"
         ),
+        "panel_card": (
+            "🔵 <b>Panel .sh फाइलें | फ्री ☑️</b>\n"
+            "━━━━━━━━━━━━━━━━━━\n"
+            "🎥 <b>गाइड:</b> सेटअप के लिए ऊपर दिया गया वीडियो देखें।\n"
+            "📥 <b>डाउनलोड:</b> नीचे दिए गए बटन पर क्लिक करें।\n"
+            "━━━━━━━━━━━━━━━━━━\n"
+            "🔗 <b>लिंक:</b>\n{url}"
+        ),
         "contact": f"\n\nइस अकाउंट पर मुझे मैसेज करें, आपको जल्द से जल्द जवाब मिलेगा ✅\nयूज़रनेम: {ADMIN_USERNAME}",
         "support_contact": f"\n\nअपनी समस्या हल करने के लिए इस सपोर्ट अकाउंट पर संपर्क करें ✅\nयूज़रनेम: {SUPPORT_USERNAME}",
         "payment": (
@@ -509,6 +573,60 @@ TEXTS = {
         "vip_channel_btn": "क्या आपको चैनल सपोर्ट चाहिए? 🤔",
     },
 }
+
+EDITABLE_LABELS = {
+    "welcome": "📝 رسالة الترحيب الرئيسية",
+    "menu_payment": "💰 طرق الدفع",
+    "item_brute": "زيت بروت",
+    "item_drip": "اكواد دريب كلين",
+    "item_bato": "اكواد باتو تيم",
+    "item_aim": "اكواد ايم هاك",
+    "item_panel": "ملفات بانل sh (مجاني)",
+    "item_maqaber": "بوت مقابر",
+    "fix_root": "حل عدم تثبيت روت",
+    "fix_hack": "حل عدم اشتغال هكر",
+    "fix_vpn": "حل عدم اشتغال VPN",
+    "fix_crash": "حل خروج تلقائي",
+    "vip_root_guide": "شرح الروت والتطبيقين",
+    "vip_root_paid": "تفعيل الروت (مدفوع)",
+    "vip_promo": "هل تريد اشهار",
+    "vip_channel": "هل تريد دعم لقناتك",
+}
+
+
+def render_screen(chat_id: int, text: str, markup: InlineKeyboardMarkup, msg=None, key: str = ""):
+    """عرض موحّد وأنيق: إذا كان هناك فيديو أو صورة، تُرسل مع النص والأزرار في رسالة واحدة."""
+    cfg = get_item_cfg(key) if key else {}
+    video_id = cfg.get("video", "")
+    photo_id = cfg.get("photo", "")
+
+    if video_id:
+        if msg:
+            try:
+                bot.delete_message(chat_id, msg.message_id)
+            except Exception:
+                pass
+        bot.send_video(chat_id, video_id, caption=text[:1024], parse_mode="HTML", reply_markup=markup)
+        return
+
+    if photo_id:
+        if msg:
+            try:
+                bot.delete_message(chat_id, msg.message_id)
+            except Exception:
+                pass
+        bot.send_photo(chat_id, photo_id, caption=text[:1024], parse_mode="HTML", reply_markup=markup)
+        return
+
+    if msg and msg.content_type == "text":
+        bot.edit_message_text(text, chat_id=chat_id, message_id=msg.message_id, parse_mode="HTML", reply_markup=markup)
+    else:
+        if msg:
+            try:
+                bot.delete_message(chat_id, msg.message_id)
+            except Exception:
+                pass
+        bot.send_message(chat_id, text, parse_mode="HTML", reply_markup=markup)
 
 
 def is_subscribed(user_id: int) -> bool:
@@ -595,34 +713,55 @@ def admin_panel_keyboard() -> InlineKeyboardMarkup:
     markup = InlineKeyboardMarkup(row_width=1)
     markup.add(
         InlineKeyboardButton("🔑 تغيير كود زيت فري فاير", callback_data="adm_set_code"),
-        InlineKeyboardButton("🔗 تغيير رابط ملف sh (MediaFire)", callback_data="adm_set_sh"),
-        InlineKeyboardButton("📖 تغيير رابط شرح الروت", callback_data="adm_set_root_url"),
-        InlineKeyboardButton("🎥 إضافة/تغيير فيديو ملف sh", callback_data="adm_set_sh_video"),
-        InlineKeyboardButton("🎬 إضافة/تغيير فيديو شرح الروت", callback_data="adm_set_root_video"),
+        InlineKeyboardButton("📝 تعديل رسالة الترحيب", callback_data="admedit_welcome"),
+        InlineKeyboardButton("🎮 تعديل قسم زيت فري فاير", callback_data="admcat_ff"),
+        InlineKeyboardButton("📱 تعديل قسم مشاكل الهاتف", callback_data="admcat_phone"),
+        InlineKeyboardButton("✨ تعديل التصنيف المتميز", callback_data="admcat_vip"),
+        InlineKeyboardButton("💰 تعديل طرق الدفع", callback_data="admedit_menu_payment"),
         InlineKeyboardButton("📢 إذاعة رسالة لكل المستخدمين", callback_data="adm_broadcast"),
-        InlineKeyboardButton("📊 إحصائيات وإعدادات البوت", callback_data="adm_stats"),
+        InlineKeyboardButton("📊 إحصائيات البوت", callback_data="adm_stats"),
     )
     return markup
 
 
-def get_ff_item_response(lang: str, item_key: str):
-    t = TEXTS[lang]
+def admin_item_options_keyboard(key: str) -> InlineKeyboardMarkup:
     markup = InlineKeyboardMarkup(row_width=1)
+    markup.add(
+        InlineKeyboardButton("✏️ تعديل النص / الشرح", callback_data=f"admact_text|{key}"),
+        InlineKeyboardButton("🖼️ إضافة / تغيير صورة", callback_data=f"admact_photo|{key}"),
+        InlineKeyboardButton("🎥 إضافة / تغيير فيديو", callback_data=f"admact_video|{key}"),
+        InlineKeyboardButton("🔗 إضافة / تغيير رابط الزر", callback_data=f"admact_url|{key}"),
+        InlineKeyboardButton("🗑️ حذف الصورة والفيديو", callback_data=f"admact_clearmedia|{key}"),
+        InlineKeyboardButton("🔄 استرجاع النص الافتراضي", callback_data=f"admact_cleartext|{key}"),
+        InlineKeyboardButton("🔙 رجوع للوحة الأدمن", callback_data="adm_home"),
+    )
+    return markup
+
+
+def get_ff_item_data(lang: str, item_key: str):
+    t = TEXTS[lang]
+    cfg = get_item_cfg(item_key)
+    markup = InlineKeyboardMarkup(row_width=1)
+
     if item_key == "item_panel":
-        url = bot_data["panel_sh_url"]
+        url = cfg.get("url") or bot_data["panel_sh_url"]
+        text = cfg.get("text") or t["panel_card"].format(url=url)
         markup.add(
             InlineKeyboardButton(t["btn_download_sh"], url=url),
             InlineKeyboardButton(t["btn_back_ff"], callback_data="menu_ff"),
             InlineKeyboardButton(t["btn_back_main"], callback_data="back_main"),
         )
-        return f"<b>{t['ff_items']['item_panel']}</b>\n\n{url}", markup
+        return text, markup
 
+    text = cfg.get("text") or (f"<b>{t['ff_items'][item_key]}</b>" + t["contact"])
+    if cfg.get("url"):
+        markup.add(InlineKeyboardButton("🔗 فتح الرابط", url=cfg["url"]))
     markup.add(
         InlineKeyboardButton(t["btn_chat_admin"], url=ADMIN_URL),
         InlineKeyboardButton(t["btn_back_ff"], callback_data="menu_ff"),
         InlineKeyboardButton(t["btn_back_main"], callback_data="back_main"),
     )
-    return f"<b>{t['ff_items'][item_key]}</b>" + t["contact"], markup
+    return text, markup
 
 
 def ff_code_prompt_markup(lang: str) -> InlineKeyboardMarkup:
@@ -647,18 +786,23 @@ def send_initial_language_menu(chat_id: int):
 
 def send_welcome(chat_id: int, user_id: int):
     lang = get_lang(user_id)
+    cfg = get_item_cfg("welcome")
+    text = cfg.get("text") or TEXTS[lang]["welcome"]
+
+    if cfg.get("video"):
+        bot.send_video(chat_id, cfg["video"], caption=text[:1024], parse_mode="HTML", reply_markup=main_menu_keyboard(lang))
+        return
+    if cfg.get("photo"):
+        bot.send_photo(chat_id, cfg["photo"], caption=text[:1024], parse_mode="HTML", reply_markup=main_menu_keyboard(lang))
+        return
+
     try:
         with open(START_IMAGE, "rb") as photo:
             bot.send_photo(chat_id, photo)
     except FileNotFoundError:
         pass
 
-    bot.send_message(
-        chat_id,
-        TEXTS[lang]["welcome"],
-        parse_mode="HTML",
-        reply_markup=main_menu_keyboard(lang),
-    )
+    bot.send_message(chat_id, text, parse_mode="HTML", reply_markup=main_menu_keyboard(lang))
 
 
 @bot.message_handler(commands=["admin"])
@@ -668,7 +812,7 @@ def handle_admin(message):
     admin_states.pop(message.from_user.id, None)
     bot.send_message(
         message.chat.id,
-        "⚙️ <b>لوحة تحكم الأدمن - MILANO VIP</b>\n\nاختر ما تريد تعديله:",
+        "⚙️ <b>لوحة تحكم الأدمن - MILANO VIP</b>\n\nاختر القسم أو الإعداد الذي تريد تعديله:",
         parse_mode="HTML",
         reply_markup=admin_panel_keyboard(),
     )
@@ -694,51 +838,64 @@ def handle_start(message):
     send_initial_language_menu(message.chat.id)
 
 
-@bot.message_handler(content_types=["video"])
-def handle_admin_video(message):
+@bot.message_handler(content_types=["video", "photo"])
+def handle_admin_media(message):
     if not is_admin(message.from_user):
         return
 
     user_id = message.from_user.id
-    file_id = message.video.file_id
-    state = admin_states.pop(user_id, None)
+    state = admin_states.get(user_id)
 
-    if state == "adm_set_sh_video":
-        bot_data["panel_video_id"] = file_id
-        save_data(bot_data)
-        bot.reply_to(message, "✅ تم حفظ الفيديو لقسم <b>ملفات بانل sh</b> بنجاح!", parse_mode="HTML")
-    elif state == "adm_set_root_video":
-        bot_data["root_video_id"] = file_id
-        save_data(bot_data)
-        bot.reply_to(message, "✅ تم حفظ الفيديو لقسم <b>شرح الروت</b> بنجاح!", parse_mode="HTML")
-    else:
-        bot.reply_to(message, f"🎥 <b>File ID للفيديو:</b>\n<code>{file_id}</code>", parse_mode="HTML")
+    if state and state["action"] == "video" and message.video:
+        admin_states.pop(user_id, None)
+        set_item_field(state["key"], "video", message.video.file_id)
+        bot.reply_to(
+            message,
+            f"✅ تم حفظ الفيديو لقسم <b>{EDITABLE_LABELS.get(state['key'], state['key'])}</b> بنجاح!",
+            parse_mode="HTML",
+        )
+        return
+
+    if state and state["action"] == "photo" and message.photo:
+        admin_states.pop(user_id, None)
+        set_item_field(state["key"], "photo", message.photo[-1].file_id)
+        bot.reply_to(
+            message,
+            f"✅ تم حفظ الصورة لقسم <b>{EDITABLE_LABELS.get(state['key'], state['key'])}</b> بنجاح!",
+            parse_mode="HTML",
+        )
+        return
+
+    if message.video:
+        bot.reply_to(message, f"🎥 <b>File ID:</b>\n<code>{message.video.file_id}</code>", parse_mode="HTML")
+    elif message.photo:
+        bot.reply_to(message, f"🖼️ <b>File ID:</b>\n<code>{message.photo[-1].file_id}</code>", parse_mode="HTML")
 
 
 @bot.message_handler(func=lambda message: is_admin(message.from_user) and message.from_user.id in admin_states)
 def handle_admin_text_input(message):
     user_id = message.from_user.id
     state = admin_states.pop(user_id)
+    action = state["action"]
+    key = state["key"]
     text = (message.text or "").strip()
 
     if not text:
         bot.reply_to(message, "❌ أرسل نصاً صالحاً.")
         return
 
-    if state == "adm_set_code":
+    if action == "set_code":
         bot_data["ff_code"] = text
         ff_unlocked_users.clear()
         save_data(bot_data)
         bot.reply_to(message, f"✅ تم تغيير كود زيت فري فاير إلى: <code>{text}</code>", parse_mode="HTML")
-    elif state == "adm_set_sh":
-        bot_data["panel_sh_url"] = text
-        save_data(bot_data)
-        bot.reply_to(message, f"✅ تم تحديث رابط ملف sh إلى:\n{text}")
-    elif state == "adm_set_root_url":
-        bot_data["root_guide_url"] = text
-        save_data(bot_data)
-        bot.reply_to(message, f"✅ تم تحديث رابط شرح الروت إلى:\n{text}")
-    elif state == "adm_broadcast":
+    elif action == "text":
+        set_item_field(key, "text", text)
+        bot.reply_to(message, f"✅ تم تحديث نص <b>{EDITABLE_LABELS.get(key, key)}</b> بنجاح!", parse_mode="HTML")
+    elif action == "url":
+        set_item_field(key, "url", text)
+        bot.reply_to(message, f"✅ تم تحديث رابط <b>{EDITABLE_LABELS.get(key, key)}</b> بنجاح!", parse_mode="HTML")
+    elif action == "broadcast":
         sent = 0
         for uid in bot_data["users"]:
             try:
@@ -759,18 +916,8 @@ def handle_ff_code_input(message):
         item_key = waiting_for_ff_code.pop(user_id)
         ff_unlocked_users.add(user_id)
         bot.send_message(message.chat.id, t["ff_code_ok"], parse_mode="HTML")
-        if item_key == "item_panel" and bot_data["panel_video_id"]:
-            try:
-                bot.send_video(message.chat.id, bot_data["panel_video_id"])
-            except Exception:
-                pass
-        text, markup = get_ff_item_response(lang, item_key)
-        bot.send_message(
-            message.chat.id,
-            text,
-            parse_mode="HTML",
-            reply_markup=markup,
-        )
+        text, markup = get_ff_item_data(lang, item_key)
+        render_screen(message.chat.id, text, markup, key=item_key)
     else:
         bot.send_message(
             message.chat.id,
@@ -787,16 +934,16 @@ def handle_callbacks(call):
     lang = get_lang(user_id)
     t = TEXTS[lang]
 
-    # أوامر لوحة الأدمن
-    if call.data.startswith("adm_"):
+    # لوحة الأدمن
+    if call.data.startswith(("adm_", "admcat_", "admedit_", "admact_")):
         if not is_admin(call.from_user):
             bot.answer_callback_query(call.id, "⛔ للأدمن فقط", show_alert=True)
             return
 
-        if call.data == "adm_cancel":
+        if call.data == "adm_home":
             admin_states.pop(user_id, None)
             bot.edit_message_text(
-                "⚙️ <b>لوحة تحكم الأدمن - MILANO VIP</b>\n\nاختر ما تريد تعديله:",
+                "⚙️ <b>لوحة تحكم الأدمن - MILANO VIP</b>\n\nاختر القسم أو الإعداد الذي تريد تعديله:",
                 chat_id=call.message.chat.id,
                 message_id=call.message.message_id,
                 parse_mode="HTML",
@@ -804,22 +951,25 @@ def handle_callbacks(call):
             )
             return
 
-        if call.data == "adm_stats":
-            sh_vid = "✅ موجود" if bot_data["panel_video_id"] else "❌ غير مضاف"
-            rt_vid = "✅ موجود" if bot_data["root_video_id"] else "❌ غير مضاف"
-            stats_text = (
-                "📊 <b>إحصائيات وإعدادات البوت:</b>\n\n"
-                f"👥 عدد المستخدمين: <b>{len(bot_data['users'])}</b>\n"
-                f"🔑 الكود الحالي: <code>{bot_data['ff_code']}</code>\n"
-                f"🎥 فيديو ملف sh: {sh_vid}\n"
-                f"🎬 فيديو شرح الروت: {rt_vid}\n"
-                f"🔗 رابط sh: {bot_data['panel_sh_url']}\n"
-                f"📖 رابط الروت: {bot_data['root_guide_url']}"
-            )
+        if call.data == "adm_set_code":
+            admin_states[user_id] = {"action": "set_code", "key": ""}
             markup = InlineKeyboardMarkup()
-            markup.add(InlineKeyboardButton("🔙 رجوع للوحة الأدمن", callback_data="adm_cancel"))
+            markup.add(InlineKeyboardButton("❌ إلغاء", callback_data="adm_home"))
+            bot.edit_message_text("🔑 أرسل الكود الجديد لقسم زيت فري فاير:", chat_id=call.message.chat.id, message_id=call.message.message_id, reply_markup=markup)
+            return
+
+        if call.data == "adm_broadcast":
+            admin_states[user_id] = {"action": "broadcast", "key": ""}
+            markup = InlineKeyboardMarkup()
+            markup.add(InlineKeyboardButton("❌ إلغاء", callback_data="adm_home"))
+            bot.edit_message_text("📢 أرسل الرسالة التي تريد إذاعتها لكل المستخدمين:", chat_id=call.message.chat.id, message_id=call.message.message_id, reply_markup=markup)
+            return
+
+        if call.data == "adm_stats":
+            markup = InlineKeyboardMarkup()
+            markup.add(InlineKeyboardButton("🔙 رجوع", callback_data="adm_home"))
             bot.edit_message_text(
-                stats_text,
+                f"📊 <b>إحصائيات البوت:</b>\n\n👥 عدد المستخدمين: <b>{len(bot_data['users'])}</b>\n🔑 الكود الحالي: <code>{bot_data['ff_code']}</code>",
                 chat_id=call.message.chat.id,
                 message_id=call.message.message_id,
                 parse_mode="HTML",
@@ -827,25 +977,58 @@ def handle_callbacks(call):
             )
             return
 
-        prompts = {
-            "adm_set_code": "🔑 أرسل الكود الجديد لقسم زيت فري فاير:",
-            "adm_set_sh": "🔗 أرسل الرابط الجديد لملف sh:",
-            "adm_set_root_url": "📖 أرسل الرابط الجديد لشرح الروت:",
-            "adm_set_sh_video": "🎥 أرسل الآن الفيديو الخاص بملف sh:",
-            "adm_set_root_video": "🎬 أرسل الآن الفيديو الخاص بشرح الروت:",
-            "adm_broadcast": "📢 أرسل الرسالة التي تريد إذاعتها لجميع المستخدمين:",
-        }
-        if call.data in prompts:
-            admin_states[user_id] = call.data
-            markup = InlineKeyboardMarkup()
-            markup.add(InlineKeyboardButton("❌ إلغاء", callback_data="adm_cancel"))
-            bot.edit_message_text(
-                prompts[call.data],
-                chat_id=call.message.chat.id,
-                message_id=call.message.message_id,
-                reply_markup=markup,
+        if call.data.startswith("admcat_"):
+            cat = call.data.replace("admcat_", "")
+            groups = {
+                "ff": ["item_brute", "item_drip", "item_bato", "item_aim", "item_panel", "item_maqaber"],
+                "phone": ["fix_root", "fix_hack", "fix_vpn", "fix_crash"],
+                "vip": ["vip_root_guide", "vip_root_paid", "vip_promo", "vip_channel"],
+            }
+            markup = InlineKeyboardMarkup(row_width=1)
+            for k in groups.get(cat, []):
+                markup.add(InlineKeyboardButton(EDITABLE_LABELS[k], callback_data=f"admedit_{k}"))
+            markup.add(InlineKeyboardButton("🔙 رجوع", callback_data="adm_home"))
+            bot.edit_message_text("اختر العنصر الذي تريد تعديله:", chat_id=call.message.chat.id, message_id=call.message.message_id, reply_markup=markup)
+            return
+
+        if call.data.startswith("admedit_"):
+            key = call.data.replace("admedit_", "")
+            cfg = get_item_cfg(key)
+            status = (
+                f"⚙️ <b>تعديل: {EDITABLE_LABELS.get(key, key)}</b>\n\n"
+                f"📝 نص مخصص: {'✅' if cfg.get('text') else 'افتراضي'}\n"
+                f"🖼️ صورة: {'✅' if cfg.get('photo') else '❌'}\n"
+                f"🎥 فيديو: {'✅' if cfg.get('video') else '❌'}\n"
+                f"🔗 رابط مخصص: {'✅' if cfg.get('url') else 'افتراضي'}"
             )
-        return
+            bot.edit_message_text(status, chat_id=call.message.chat.id, message_id=call.message.message_id, parse_mode="HTML", reply_markup=admin_item_options_keyboard(key))
+            return
+
+        if call.data.startswith("admact_"):
+            action, key = call.data.replace("admact_", "").split("|", 1)
+            if action == "clearmedia":
+                set_item_field(key, "photo", "")
+                set_item_field(key, "video", "")
+                bot.answer_callback_query(call.id, "🗑️ تم حذف الصورة والفيديو ✅")
+                bot.edit_message_reply_markup(call.message.chat.id, call.message.message_id, reply_markup=admin_item_options_keyboard(key))
+                return
+            if action == "cleartext":
+                set_item_field(key, "text", "")
+                set_item_field(key, "url", "")
+                bot.answer_callback_query(call.id, "🔄 تم استرجاع النص والرابط الافتراضي ✅")
+                return
+
+            prompts = {
+                "text": "✏️ أرسل الآن النص أو الشرح الجديد:",
+                "photo": "🖼️ أرسل الآن الصورة الجديدة:",
+                "video": "🎥 أرسل الآن الفيديو الجديد:",
+                "url": "🔗 أرسل الآن الرابط الجديد:",
+            }
+            admin_states[user_id] = {"action": action, "key": key}
+            markup = InlineKeyboardMarkup()
+            markup.add(InlineKeyboardButton("❌ إلغاء", callback_data=f"admedit_{key}"))
+            bot.edit_message_text(prompts[action], chat_id=call.message.chat.id, message_id=call.message.message_id, reply_markup=markup)
+            return
 
     if call.data == "check_sub":
         if is_subscribed(user_id):
@@ -870,156 +1053,92 @@ def handle_callbacks(call):
 
     if call.data == "menu_lang":
         waiting_for_ff_code.pop(user_id, None)
-        bot.edit_message_text(
-            t["menu_lang_title"],
-            chat_id=call.message.chat.id,
-            message_id=call.message.message_id,
-            parse_mode="HTML",
-            reply_markup=lang_menu_keyboard(lang, show_back=True),
-        )
+        render_screen(call.message.chat.id, t["menu_lang_title"], lang_menu_keyboard(lang, show_back=True), call.message)
         return
 
     if call.data.startswith("set_lang_"):
         new_lang = call.data.replace("set_lang_", "")
         if new_lang in TEXTS:
             user_langs[user_id] = new_lang
-            bot.edit_message_text(
-                TEXTS[new_lang]["welcome"],
-                chat_id=call.message.chat.id,
-                message_id=call.message.message_id,
-                parse_mode="HTML",
-                reply_markup=main_menu_keyboard(new_lang),
-            )
+            cfg = get_item_cfg("welcome")
+            text = cfg.get("text") or TEXTS[new_lang]["welcome"]
+            render_screen(call.message.chat.id, text, main_menu_keyboard(new_lang), call.message, key="welcome")
         return
 
     if call.data == "menu_ff":
         waiting_for_ff_code.pop(user_id, None)
-        bot.edit_message_text(
-            t["menu_ff_title"],
-            chat_id=call.message.chat.id,
-            message_id=call.message.message_id,
-            parse_mode="HTML",
-            reply_markup=ff_menu_keyboard(lang),
-        )
+        render_screen(call.message.chat.id, t["menu_ff_title"], ff_menu_keyboard(lang), call.message)
     elif call.data == "menu_phone":
         waiting_for_ff_code.pop(user_id, None)
-        bot.edit_message_text(
-            t["menu_phone_title"],
-            chat_id=call.message.chat.id,
-            message_id=call.message.message_id,
-            parse_mode="HTML",
-            reply_markup=phone_menu_keyboard(lang),
-        )
+        render_screen(call.message.chat.id, t["menu_phone_title"], phone_menu_keyboard(lang), call.message)
     elif call.data == "menu_vip":
         waiting_for_ff_code.pop(user_id, None)
-        bot.edit_message_text(
-            t["menu_vip_title"],
-            chat_id=call.message.chat.id,
-            message_id=call.message.message_id,
-            parse_mode="HTML",
-            reply_markup=vip_menu_keyboard(lang),
-        )
+        render_screen(call.message.chat.id, t["menu_vip_title"], vip_menu_keyboard(lang), call.message)
     elif call.data == "menu_payment":
         waiting_for_ff_code.pop(user_id, None)
+        cfg = get_item_cfg("menu_payment")
+        text = cfg.get("text") or t["payment"]
         markup = InlineKeyboardMarkup(row_width=1)
+        if cfg.get("url"):
+            markup.add(InlineKeyboardButton("🔗 فتح الرابط", url=cfg["url"]))
         markup.add(
             InlineKeyboardButton(t["btn_pay_chat"], url=ADMIN_URL),
             InlineKeyboardButton(t["btn_back_main"], callback_data="back_main"),
         )
-        bot.edit_message_text(
-            t["payment"],
-            chat_id=call.message.chat.id,
-            message_id=call.message.message_id,
-            parse_mode="HTML",
-            reply_markup=markup,
-        )
+        render_screen(call.message.chat.id, text, markup, call.message, key="menu_payment")
     elif call.data == "back_main":
         waiting_for_ff_code.pop(user_id, None)
-        bot.edit_message_text(
-            t["welcome"],
-            chat_id=call.message.chat.id,
-            message_id=call.message.message_id,
-            parse_mode="HTML",
-            reply_markup=main_menu_keyboard(lang),
-        )
+        cfg = get_item_cfg("welcome")
+        text = cfg.get("text") or t["welcome"]
+        render_screen(call.message.chat.id, text, main_menu_keyboard(lang), call.message, key="welcome")
     elif call.data in t["ff_items"]:
         if user_id not in ff_unlocked_users:
             waiting_for_ff_code[user_id] = call.data
-            bot.edit_message_text(
-                t["ask_ff_code"],
-                chat_id=call.message.chat.id,
-                message_id=call.message.message_id,
-                parse_mode="HTML",
-                reply_markup=ff_code_prompt_markup(lang),
-            )
+            render_screen(call.message.chat.id, t["ask_ff_code"], ff_code_prompt_markup(lang), call.message)
             return
 
-        if call.data == "item_panel" and bot_data["panel_video_id"]:
-            try:
-                bot.send_video(call.message.chat.id, bot_data["panel_video_id"])
-            except Exception:
-                pass
-        text, markup = get_ff_item_response(lang, call.data)
-        bot.edit_message_text(
-            text,
-            chat_id=call.message.chat.id,
-            message_id=call.message.message_id,
-            parse_mode="HTML",
-            reply_markup=markup,
-        )
+        text, markup = get_ff_item_data(lang, call.data)
+        render_screen(call.message.chat.id, text, markup, call.message, key=call.data)
     elif call.data in t["phone_fixes"]:
+        cfg = get_item_cfg(call.data)
+        text = cfg.get("text") or (f"<b>{t['phone_fixes'][call.data]}</b>" + t["support_contact"])
         markup = InlineKeyboardMarkup(row_width=1)
+        if cfg.get("url"):
+            markup.add(InlineKeyboardButton("🔗 فتح الرابط", url=cfg["url"]))
         markup.add(
             InlineKeyboardButton(t["btn_chat_support"], url=SUPPORT_URL),
             InlineKeyboardButton(t["btn_back_phone"], callback_data="menu_phone"),
             InlineKeyboardButton(t["btn_back_main"], callback_data="back_main"),
         )
-        bot.edit_message_text(
-            f"<b>{t['phone_fixes'][call.data]}</b>" + t["support_contact"],
-            chat_id=call.message.chat.id,
-            message_id=call.message.message_id,
-            parse_mode="HTML",
-            reply_markup=markup,
-        )
+        render_screen(call.message.chat.id, text, markup, call.message, key=call.data)
     elif call.data == "vip_root_guide":
-        if bot_data["root_video_id"]:
-            try:
-                bot.send_video(call.message.chat.id, bot_data["root_video_id"])
-            except Exception:
-                pass
-        guide_url = bot_data["root_guide_url"]
+        cfg = get_item_cfg("vip_root_guide")
+        guide_url = cfg.get("url") or bot_data["root_guide_url"]
+        text = cfg.get("text") or f"<b>{t['vip_guide_btn']}</b>\n\n{guide_url}"
         markup = InlineKeyboardMarkup(row_width=1)
         markup.add(
             InlineKeyboardButton(t["btn_open_guide"], url=guide_url),
             InlineKeyboardButton(t["btn_back_vip"], callback_data="menu_vip"),
             InlineKeyboardButton(t["btn_back_main"], callback_data="back_main"),
         )
-        bot.edit_message_text(
-            f"<b>{t['vip_guide_btn']}</b>\n\n{guide_url}",
-            chat_id=call.message.chat.id,
-            message_id=call.message.message_id,
-            parse_mode="HTML",
-            reply_markup=markup,
-        )
+        render_screen(call.message.chat.id, text, markup, call.message, key="vip_root_guide")
     elif call.data in ("vip_root_paid", "vip_promo", "vip_channel"):
         titles = {
             "vip_root_paid": t["vip_paid_title"],
             "vip_promo": f"<b>{t['vip_promo_btn']}</b>",
             "vip_channel": f"<b>{t['vip_channel_btn']}</b>",
         }
+        cfg = get_item_cfg(call.data)
+        text = cfg.get("text") or (titles[call.data] + t["contact"])
         markup = InlineKeyboardMarkup(row_width=1)
+        if cfg.get("url"):
+            markup.add(InlineKeyboardButton("🔗 فتح الرابط", url=cfg["url"]))
         markup.add(
             InlineKeyboardButton(t["btn_chat_admin"], url=ADMIN_URL),
             InlineKeyboardButton(t["btn_back_vip"], callback_data="menu_vip"),
             InlineKeyboardButton(t["btn_back_main"], callback_data="back_main"),
         )
-        bot.edit_message_text(
-            titles[call.data] + t["contact"],
-            chat_id=call.message.chat.id,
-            message_id=call.message.message_id,
-            parse_mode="HTML",
-            reply_markup=markup,
-        )
+        render_screen(call.message.chat.id, text, markup, call.message, key=call.data)
 
 
 print("Bot is running...")
