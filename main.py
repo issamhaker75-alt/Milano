@@ -829,3 +829,10 @@ def handle_callbacks(call):
 
 print("Bot is running...")
 bot.infinity_polling()
+bot.send_video(
+    call.message.chat.id,
+    "BAACAgIAAxkBAAI...",  # هنا تضع file_id
+    caption="🎥 شرح الطريقة مع الملف ✅",
+    reply_markup=markup
+)
+
