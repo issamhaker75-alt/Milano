@@ -94,6 +94,8 @@ TEXTS = {
         },
         "vip_guide_btn": "كيفية تفعيل روت بشرح والتطبيقين ✅",
         "vip_paid_btn": "تفعيل الروت مع محادثتي انا وبدون اي مشاكل (مدفوع) ✅",
+        "vip_promo_btn": "هل تريد اشهار 🤔",
+        "vip_channel_btn": "هل تريد دعم لقناتك 🤔",
     },
     "dz": {
         "sub_required": "🔒 <b>سمحلنا، لازم تشترك في القناة أولا باش تقدر تستعمل البوت:</b>",
@@ -165,6 +167,8 @@ TEXTS = {
         },
         "vip_guide_btn": "كيفية تفعيل روت بشرح والتطبيقين ✅",
         "vip_paid_btn": "تفعيل الروت مع محادثتي انا وبدون اي مشاكل (مدفوع) ✅",
+        "vip_promo_btn": "هل تريد اشهار 🤔",
+        "vip_channel_btn": "هل تريد دعم لقناتك 🤔",
     },
     "en": {
         "sub_required": "🔒 <b>Sorry, you must subscribe to the channel first to use the bot:</b>",
@@ -236,6 +240,8 @@ TEXTS = {
         },
         "vip_guide_btn": "How to Enable Root (Guide + 2 Apps) ✅",
         "vip_paid_btn": "Root Activation via Direct Chat (Paid) ✅",
+        "vip_promo_btn": "Want Advertising / Promo? 🤔",
+        "vip_channel_btn": "Want Channel Support? 🤔",
     },
     "fr": {
         "sub_required": "🔒 <b>Désolé, vous devez d'abord vous abonner à la chaîne pour utiliser le bot :</b>",
@@ -307,6 +313,8 @@ TEXTS = {
         },
         "vip_guide_btn": "Comment activer le Root (Guide + 2 Apps) ✅",
         "vip_paid_btn": "Activation du Root en privé sans problème (Payant) ✅",
+        "vip_promo_btn": "Voulez-vous une pub ? 🤔",
+        "vip_channel_btn": "Soutien pour votre chaîne ? 🤔",
     },
     "es": {
         "sub_required": "🔒 <b>Lo sentimos, primero debes suscribirte al canal para usar el bot:</b>",
@@ -378,6 +386,8 @@ TEXTS = {
         },
         "vip_guide_btn": "Cómo activar Root (Guía + 2 Apps) ✅",
         "vip_paid_btn": "Activación de Root en privado sin problemas (De pago) ✅",
+        "vip_promo_btn": "¿Quieres publicidad? 🤔",
+        "vip_channel_btn": "¿Quieres apoyo para tu canal? 🤔",
     },
     "hi": {
         "sub_required": "🔒 <b>क्षमा करें, बॉट का उपयोग करने के लिए पहले चैनल को सब्सक्राइब करें:</b>",
@@ -449,6 +459,8 @@ TEXTS = {
         },
         "vip_guide_btn": "Root कैसे सक्रिय करें (गाइड + 2 ऐप्स) ✅",
         "vip_paid_btn": "सीधे चैट से Root एक्टिवेशन (पेड) ✅",
+        "vip_promo_btn": "क्या आपको प्रमोशन चाहिए? 🤔",
+        "vip_channel_btn": "क्या आपको चैनल सपोर्ट चाहिए? 🤔",
     },
 }
 
@@ -526,6 +538,8 @@ def vip_menu_keyboard(lang: str) -> InlineKeyboardMarkup:
     markup.add(
         InlineKeyboardButton(t["vip_guide_btn"], callback_data="vip_root_guide"),
         InlineKeyboardButton(t["vip_paid_btn"], callback_data="vip_root_paid"),
+        InlineKeyboardButton(t["vip_promo_btn"], callback_data="vip_promo"),
+        InlineKeyboardButton(t["vip_channel_btn"], callback_data="vip_channel"),
         InlineKeyboardButton(t["btn_back_main"], callback_data="back_main"),
     )
     return markup
@@ -701,4 +715,94 @@ def handle_callbacks(call):
         )
     elif call.data == "menu_payment":
         waiting_for_ff_code.pop(user_id, None)
-        markup = InlineKeyboardMarkup
+        markup = InlineKeyboardMarkup(row_width=1)
+        markup.add(
+            InlineKeyboardButton(t["btn_pay_chat"], url=ADMIN_URL),
+            InlineKeyboardButton(t["btn_back_main"], callback_data="back_main"),
+        )
+        bot.edit_message_text(
+            t["payment"],
+            chat_id=call.message.chat.id,
+            message_id=call.message.message_id,
+            parse_mode="HTML",
+            reply_markup=markup,
+        )
+    elif call.data == "back_main":
+        waiting_for_ff_code.pop(user_id, None)
+        bot.edit_message_text(
+            t["welcome"],
+            chat_id=call.message.chat.id,
+            message_id=call.message.message_id,
+            parse_mode="HTML",
+            reply_markup=main_menu_keyboard(lang),
+        )
+    elif call.data in t["ff_items"]:
+        if user_id not in ff_unlocked_users:
+            waiting_for_ff_code[user_id] = call.data
+            bot.edit_message_text(
+                t["ask_ff_code"],
+                chat_id=call.message.chat.id,
+                message_id=call.message.message_id,
+                parse_mode="HTML",
+                reply_markup=ff_code_prompt_markup(lang),
+            )
+            return
+
+        bot.edit_message_text(
+            f"<b>{t['ff_items'][call.data]}</b>" + t["contact"],
+            chat_id=call.message.chat.id,
+            message_id=call.message.message_id,
+            parse_mode="HTML",
+            reply_markup=ff_item_markup(lang),
+        )
+    elif call.data in t["phone_fixes"]:
+        markup = InlineKeyboardMarkup(row_width=1)
+        markup.add(
+            InlineKeyboardButton(t["btn_chat_support"], url=SUPPORT_URL),
+            InlineKeyboardButton(t["btn_back_phone"], callback_data="menu_phone"),
+            InlineKeyboardButton(t["btn_back_main"], callback_data="back_main"),
+        )
+        bot.edit_message_text(
+            f"<b>{t['phone_fixes'][call.data]}</b>" + t["support_contact"],
+            chat_id=call.message.chat.id,
+            message_id=call.message.message_id,
+            parse_mode="HTML",
+            reply_markup=markup,
+        )
+    elif call.data == "vip_root_guide":
+        markup = InlineKeyboardMarkup(row_width=1)
+        markup.add(
+            InlineKeyboardButton(t["btn_open_guide"], url=ROOT_GUIDE_URL),
+            InlineKeyboardButton(t["btn_back_vip"], callback_data="menu_vip"),
+            InlineKeyboardButton(t["btn_back_main"], callback_data="back_main"),
+        )
+        bot.edit_message_text(
+            t["vip_guide_text"],
+            chat_id=call.message.chat.id,
+            message_id=call.message.message_id,
+            parse_mode="HTML",
+            reply_markup=markup,
+        )
+    elif call.data in ("vip_root_paid", "vip_promo", "vip_channel"):
+        titles = {
+            "vip_root_paid": t["vip_paid_title"],
+            "vip_promo": f"<b>{t['vip_promo_btn']}</b>",
+            "vip_channel": f"<b>{t['vip_channel_btn']}</b>",
+        }
+        markup = InlineKeyboardMarkup(row_width=1)
+        markup.add(
+            InlineKeyboardButton(t["btn_chat_admin"], url=ADMIN_URL),
+            InlineKeyboardButton(t["btn_back_vip"], callback_data="menu_vip"),
+            InlineKeyboardButton(t["btn_back_main"], callback_data="back_main"),
+        )
+        bot.edit_message_text(
+            titles[call.data] + t["contact"],
+            chat_id=call.message.chat.id,
+            message_id=call.message.message_id,
+            parse_mode="HTML",
+            reply_markup=markup,
+        )
+
+
+print("Bot is running...")
+bot.infinity_polling()
