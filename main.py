@@ -10,6 +10,7 @@ ADMIN_URL = "https://t.me/Milanovcx"
 SUPPORT_USERNAME = "@kamatchou_officiel"
 SUPPORT_URL = "https://t.me/kamatchou_officiel"
 ROOT_GUIDE_URL = "https://t.me/c/6075281616/3"
+PANEL_SH_URL = "https://www.mediafire.com/file/eccdxi0rhldiwfq/renaneoncute_%25281%2529.sh/file"
 START_IMAGE = "start.png"
 
 bot = telebot.TeleBot(BOT_TOKEN)
@@ -35,6 +36,8 @@ TEXTS = {
         "wrong_ff_code": f"❌ <b>الكود غير صحيح.</b>\n\nتواصل مع الدعم: {ADMIN_USERNAME}",
         "ff_code_ok": "✅ <b>تم قبول الكود بنجاح!</b>",
         "btn_get_code": "💬 تواصل مع الدعم",
+        "btn_download_sh": "📥 تحميل الملف (MediaFire)",
+        "panel_sh_text": f"<b>ملفات بانل بصيغة sh 🔵 | مجاني ☑️</b>\n\nرابط التحميل:\n{PANEL_SH_URL}",
         "welcome": (
             "👑 <b>مرحباً بكم في متجر MILANO VIP 🛑</b>\n\n"
             "✨ هنا لا تتعامل مع مجرد بوت عادي، بل مع <b>منصتك المتكاملة</b> لعالم الاحتراف!\n\n"
@@ -108,6 +111,8 @@ TEXTS = {
         "wrong_ff_code": f"❌ <b>الكود غالط.</b>\n\nتواصل مع الدعم: {ADMIN_USERNAME}",
         "ff_code_ok": "✅ <b>تم قبول الكود بنجاح!</b>",
         "btn_get_code": "💬 تواصل مع الدعم",
+        "btn_download_sh": "📥 تحميل الملف (MediaFire)",
+        "panel_sh_text": f"<b>ملفات بانل بصيغة sh 🔵 | مجاني ☑️</b>\n\nرابط التحميل:\n{PANEL_SH_URL}",
         "welcome": (
             "👑 <b>مرحبا بيكم في سطور MILANO VIP 🛑</b>\n\n"
             "✨ هنا ما راكش مع بوت عادي، راك في <b>أقوى منصة متكاملة</b> للاحتراف!\n\n"
@@ -181,6 +186,8 @@ TEXTS = {
         "wrong_ff_code": f"❌ <b>Incorrect code.</b>\n\nContact support: {ADMIN_USERNAME}",
         "ff_code_ok": "✅ <b>Code accepted!</b>",
         "btn_get_code": "💬 Contact Support",
+        "btn_download_sh": "📥 Download File (MediaFire)",
+        "panel_sh_text": f"<b>Panel .sh Files 🔵 | Free ☑️</b>\n\nDownload link:\n{PANEL_SH_URL}",
         "welcome": (
             "👑 <b>Welcome to MILANO VIP Store 🛑</b>\n\n"
             "✨ This is not just an ordinary bot — it's your <b>all-in-one platform</b> for pro gaming!\n\n"
@@ -254,6 +261,8 @@ TEXTS = {
         "wrong_ff_code": f"❌ <b>Code incorrect.</b>\n\nContacter le support : {ADMIN_USERNAME}",
         "ff_code_ok": "✅ <b>Code accepté !</b>",
         "btn_get_code": "💬 Contacter le support",
+        "btn_download_sh": "📥 Télécharger le fichier (MediaFire)",
+        "panel_sh_text": f"<b>Fichiers Panel .sh 🔵 | Gratuit ☑️</b>\n\nLien de téléchargement :\n{PANEL_SH_URL}",
         "welcome": (
             "👑 <b>Bienvenue dans la boutique MILANO VIP 🛑</b>\n\n"
             "✨ Ici, ce n'est pas un simple bot, c'est votre <b>plateforme complète</b> pour les pros !\n\n"
@@ -327,6 +336,8 @@ TEXTS = {
         "wrong_ff_code": f"❌ <b>Código incorrecto.</b>\n\nContactar soporte: {ADMIN_USERNAME}",
         "ff_code_ok": "✅ <b>¡Código aceptado!</b>",
         "btn_get_code": "💬 Contactar soporte",
+        "btn_download_sh": "📥 Descargar archivo (MediaFire)",
+        "panel_sh_text": f"<b>Archivos Panel .sh 🔵 | Gratis ☑️</b>\n\nEnlace de descarga:\n{PANEL_SH_URL}",
         "welcome": (
             "👑 <b>Bienvenido a la tienda MILANO VIP 🛑</b>\n\n"
             "✨ Esto no es un bot común, ¡es tu <b>plataforma todo en uno</b> para jugadores pro!\n\n"
@@ -400,6 +411,8 @@ TEXTS = {
         "wrong_ff_code": f"❌ <b>गलत कोड।</b>\n\nसपोर्ट से संपर्क करें: {ADMIN_USERNAME}",
         "ff_code_ok": "✅ <b>कोड स्वीकार कर लिया गया!</b>",
         "btn_get_code": "💬 सपोर्ट से संपर्क करें",
+        "btn_download_sh": "📥 फ़ाइल डाउनलोड करें (MediaFire)",
+        "panel_sh_text": f"<b>Panel .sh फाइलें 🔵 | फ्री ☑️</b>\n\nडाउनलोड लिंक:\n{PANEL_SH_URL}",
         "welcome": (
             "👑 <b>MILANO VIP स्टोर में आपका स्वागत है 🛑</b>\n\n"
             "✨ यह कोई साधारण बॉट नहीं है, बल्कि प्रो गेमिंग के लिए आपका <b>ऑल-इन-वन प्लेटफॉर्म</b> है!\n\n"
@@ -545,15 +558,23 @@ def vip_menu_keyboard(lang: str) -> InlineKeyboardMarkup:
     return markup
 
 
-def ff_item_markup(lang: str) -> InlineKeyboardMarkup:
+def get_ff_item_response(lang: str, item_key: str):
     t = TEXTS[lang]
     markup = InlineKeyboardMarkup(row_width=1)
+    if item_key == "item_panel":
+        markup.add(
+            InlineKeyboardButton(t["btn_download_sh"], url=PANEL_SH_URL),
+            InlineKeyboardButton(t["btn_back_ff"], callback_data="menu_ff"),
+            InlineKeyboardButton(t["btn_back_main"], callback_data="back_main"),
+        )
+        return t["panel_sh_text"], markup
+
     markup.add(
         InlineKeyboardButton(t["btn_chat_admin"], url=ADMIN_URL),
         InlineKeyboardButton(t["btn_back_ff"], callback_data="menu_ff"),
         InlineKeyboardButton(t["btn_back_main"], callback_data="back_main"),
     )
-    return markup
+    return f"<b>{t['ff_items'][item_key]}</b>" + t["contact"], markup
 
 
 def ff_code_prompt_markup(lang: str) -> InlineKeyboardMarkup:
@@ -620,11 +641,12 @@ def handle_ff_code_input(message):
         item_key = waiting_for_ff_code.pop(user_id)
         ff_unlocked_users.add(user_id)
         bot.send_message(message.chat.id, t["ff_code_ok"], parse_mode="HTML")
+        text, markup = get_ff_item_response(lang, item_key)
         bot.send_message(
             message.chat.id,
-            f"<b>{t['ff_items'][item_key]}</b>" + t["contact"],
+            text,
             parse_mode="HTML",
-            reply_markup=ff_item_markup(lang),
+            reply_markup=markup,
         )
     else:
         bot.send_message(
@@ -748,12 +770,13 @@ def handle_callbacks(call):
             )
             return
 
+        text, markup = get_ff_item_response(lang, call.data)
         bot.edit_message_text(
-            f"<b>{t['ff_items'][call.data]}</b>" + t["contact"],
+            text,
             chat_id=call.message.chat.id,
             message_id=call.message.message_id,
             parse_mode="HTML",
-            reply_markup=ff_item_markup(lang),
+            reply_markup=markup,
         )
     elif call.data in t["phone_fixes"]:
         markup = InlineKeyboardMarkup(row_width=1)
