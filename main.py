@@ -1,5 +1,6 @@
 import json
 import os
+import time
 import telebot
 from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton
 
@@ -18,7 +19,9 @@ DEFAULT_DATA = {
     "ff_code": "MILANO-333",
     "panel_sh_url": "https://www.mediafire.com/file/eccdxi0rhldiwfq/renaneoncute_%25281%2529.sh/file",
     "root_guide_url": "https://t.me/c/6075281616/3",
-    "items": {},  # key -> {"text": "", "photo": "", "video": "", "url": ""}
+    "items": {},        # key -> {"text": "", "photo": "", "video": "", "url": ""}
+    "custom_cats": [],  # [{"id": "ccat_...", "title": "..."}]
+    "cat_items": {},    # cat_id -> [{"id": "citem_...", "title": "..."}]
     "users": [],
 }
 
@@ -29,7 +32,8 @@ def load_data() -> dict:
             with open(DATA_FILE, "r", encoding="utf-8") as f:
                 saved = json.load(f)
                 for k, v in DEFAULT_DATA.items():
-                    saved.setdefault(k, v if not isinstance(v, dict) else {})
+                    if k not in saved:
+                        saved[k] = v.copy() if isinstance(v, (dict, list)) else v
                 return saved
         except Exception:
             pass
@@ -38,6 +42,8 @@ def load_data() -> dict:
         "panel_sh_url": DEFAULT_DATA["panel_sh_url"],
         "root_guide_url": DEFAULT_DATA["root_guide_url"],
         "items": {},
+        "custom_cats": [],
+        "cat_items": {},
         "users": [],
     }
 
@@ -53,7 +59,7 @@ bot = telebot.TeleBot(BOT_TOKEN)
 user_langs = {}
 ff_unlocked_users = set()
 waiting_for_ff_code = {}
-admin_states = {}  # user_id -> {"action": str, "key": str}
+admin_states = {}
 
 
 def is_admin(user) -> bool:
@@ -85,6 +91,21 @@ def set_item_field(key: str, field: str, value: str):
     save_data(bot_data)
 
 
+def find_custom_item(item_id: str):
+    for cat_id, items in bot_data["cat_items"].items():
+        for it in items:
+            if it["id"] == item_id:
+                return cat_id, it
+    return None, None
+
+
+def get_item_label(key: str) -> str:
+    if key in EDITABLE_LABELS:
+        return EDITABLE_LABELS[key]
+    _, it = find_custom_item(key)
+    return it["title"] if it else key
+
+
 TEXTS = {
     "ar": {
         "sub_required": "🔒 <b>عذراً، يجب عليك الاشتراك في القناة أولاً لاستخدام البوت:</b>",
@@ -108,14 +129,8 @@ TEXTS = {
             "• يتطور باستمرار خطوة بخطوة ليمنحك دائماً الأفضل والأقوى.\n\n"
             "👇 <i>اختر القسم الذي يناسبك من القائمة بالأسفل:</i>"
         ),
-        "panel_card": (
-            "🔵 <b>ملفات بانل بصيغة sh | مجاني ☑️</b>\n"
-            "━━━━━━━━━━━━━━━━━━\n"
-            "🎥 <b>الشرح:</b> شاهد الفيديو بالاعلى لطريقة التركيب الصحيحة.\n"
-            "📥 <b>التحميل:</b> اضغط على زر التحميل بالأسفل لتنزيل الملف مباشرة.\n"
-            "━━━━━━━━━━━━━━━━━━\n"
-            "🔗 <b>الرابط:</b>\n{url}"
-        ),
+        "panel_card_no_vid": "🔵 <b>ملفات بانل بصيغة sh | مجاني ☑️</b>\n\n📥 اضغط على زر التحميل بالأسفل لتنزيل الملف:\n{url}",
+        "panel_card_vid": "🔵 <b>ملفات بانل بصيغة sh | مجاني ☑️</b>\n\n🎥 شاهد الفيديو بالأعلى ثم اضغط على زر التحميل بالأسفل:\n{url}",
         "contact": f"\n\nتواصل معي في هذا حساب ابعتلي رسالة سوف يتم رد عليك في أقرب وقت ✅\nيوزر حساب {ADMIN_USERNAME}",
         "support_contact": f"\n\nتواصل مع هذا الحساب لحل مشكلتك وسيتم الرد عليك في أقرب وقت ✅\nيوزر حساب {SUPPORT_USERNAME}",
         "payment": (
@@ -143,6 +158,7 @@ TEXTS = {
         "btn_back_ff": "🔙 رجوع لقسم فري فاير",
         "btn_back_phone": "🔙 رجوع لمشاكل الهاتف",
         "btn_back_vip": "🔙 رجوع للتصنيف المتميز",
+        "btn_back_cat": "🔙 رجوع للقسم",
         "btn_chat_admin": "💬 مراسلة الحساب مباشرة",
         "btn_chat_support": "💬 مراسلة الدعم الفني مباشرة",
         "btn_pay_chat": "💬 تواصل لإتمام الدفع",
@@ -189,14 +205,8 @@ TEXTS = {
             "• يتطور خطوة بخطوة باش ديما تلقى الجديد والأقوى.\n\n"
             "👇 <i>خيّر القسم لي تحوس عليه من القائمة لتحت:</i>"
         ),
-        "panel_card": (
-            "🔵 <b>ملفات بانل بصيغة sh | مجاني ☑️</b>\n"
-            "━━━━━━━━━━━━━━━━━━\n"
-            "🎥 <b>الشرح:</b> تفرج الفيديو الفوق باش تفهم طريقة التركيب.\n"
-            "📥 <b>التحميل:</b> اضغط على الزر لتحت باش تحمل الملف ديريكت.\n"
-            "━━━━━━━━━━━━━━━━━━\n"
-            "🔗 <b>الرابط:</b>\n{url}"
-        ),
+        "panel_card_no_vid": "🔵 <b>ملفات بانل بصيغة sh | مجاني ☑️</b>\n\n📥 اضغط على الزر لتحت باش تحمل الملف:\n{url}",
+        "panel_card_vid": "🔵 <b>ملفات بانل بصيغة sh | مجاني ☑️</b>\n\n🎥 تفرج الفيديو الفوق ومن بعد اضغط على الزر لتحت:\n{url}",
         "contact": f"\n\nتواصل معايا فهاد الكونط ابعثلي ميساج ونرد عليك في أقرب وقت ✅\nيوزر الكونط {ADMIN_USERNAME}",
         "support_contact": f"\n\nتواصل مع هاد الكونط باش يحلك المشكل وتلقى الرد في أقرب وقت ✅\nيوزر الكونط {SUPPORT_USERNAME}",
         "payment": (
@@ -224,6 +234,7 @@ TEXTS = {
         "btn_back_ff": "🔙 رجوع لقسم فري فاير",
         "btn_back_phone": "🔙 رجوع لمشاكل التليفون",
         "btn_back_vip": "🔙 رجوع للتصنيف المتميز",
+        "btn_back_cat": "🔙 رجوع للقسم",
         "btn_chat_admin": "💬 راسل الحساب ديريكت",
         "btn_chat_support": "💬 راسل الدعم الفني ديريكت",
         "btn_pay_chat": "💬 تواصل باش تخلص",
@@ -270,14 +281,8 @@ TEXTS = {
             "• Continuously updated step by step to always give you the best.\n\n"
             "👇 <i>Choose a category from the menu below:</i>"
         ),
-        "panel_card": (
-            "🔵 <b>Panel .sh Files | Free ☑️</b>\n"
-            "━━━━━━━━━━━━━━━━━━\n"
-            "🎥 <b>Guide:</b> Watch the video above for setup steps.\n"
-            "📥 <b>Download:</b> Click the button below to get the file.\n"
-            "━━━━━━━━━━━━━━━━━━\n"
-            "🔗 <b>Link:</b>\n{url}"
-        ),
+        "panel_card_no_vid": "🔵 <b>Panel .sh Files | Free ☑️</b>\n\n📥 Click the button below to download:\n{url}",
+        "panel_card_vid": "🔵 <b>Panel .sh Files | Free ☑️</b>\n\n🎥 Watch the video above, then click below to download:\n{url}",
         "contact": f"\n\nContact me on this account and send a message, I will reply as soon as possible ✅\nUsername: {ADMIN_USERNAME}",
         "support_contact": f"\n\nContact this support account to fix your issue, we will reply as soon as possible ✅\nUsername: {SUPPORT_USERNAME}",
         "payment": (
@@ -305,6 +310,7 @@ TEXTS = {
         "btn_back_ff": "🔙 Back to Free Fire",
         "btn_back_phone": "🔙 Back to Troubleshooting",
         "btn_back_vip": "🔙 Back to VIP Exclusive",
+        "btn_back_cat": "🔙 Back to Category",
         "btn_chat_admin": "💬 Message Admin Directly",
         "btn_chat_support": "💬 Message Support Directly",
         "btn_pay_chat": "💬 Contact to Pay",
@@ -351,14 +357,8 @@ TEXTS = {
             "• Mis à jour continuellement étape par étape pour toujours vous offrir le meilleur.\n\n"
             "👇 <i>Choisissez une catégorie dans le menu ci-dessous :</i>"
         ),
-        "panel_card": (
-            "🔵 <b>Fichiers Panel .sh | Gratuit ☑️</b>\n"
-            "━━━━━━━━━━━━━━━━━━\n"
-            "🎥 <b>Guide :</b> Regardez la vidéo ci-dessus.\n"
-            "📥 <b>Télécharger :</b> Cliquez sur le bouton ci-dessous.\n"
-            "━━━━━━━━━━━━━━━━━━\n"
-            "🔗 <b>Lien :</b>\n{url}"
-        ),
+        "panel_card_no_vid": "🔵 <b>Fichiers Panel .sh | Gratuit ☑️</b>\n\n📥 Cliquez ci-dessous pour télécharger :\n{url}",
+        "panel_card_vid": "🔵 <b>Fichiers Panel .sh | Gratuit ☑️</b>\n\n🎥 Regardez la vidéo ci-dessus puis cliquez ci-dessous :\n{url}",
         "contact": f"\n\nContactez-moi sur ce compte et envoyez un message, je vous répondrai au plus vite ✅\nPseudo : {ADMIN_USERNAME}",
         "support_contact": f"\n\nContactez ce compte support pour résoudre votre problème rapidement ✅\nPseudo : {SUPPORT_USERNAME}",
         "payment": (
@@ -386,6 +386,7 @@ TEXTS = {
         "btn_back_ff": "🔙 Retour Free Fire",
         "btn_back_phone": "🔙 Retour Solutions",
         "btn_back_vip": "🔙 Retour VIP",
+        "btn_back_cat": "🔙 Retour",
         "btn_chat_admin": "💬 Contacter l'Admin",
         "btn_chat_support": "💬 Contacter le Support",
         "btn_pay_chat": "💬 Contacter pour payer",
@@ -432,14 +433,8 @@ TEXTS = {
             "• Actualizado paso a paso para ofrecerte siempre lo mejor.\n\n"
             "👇 <i>Elige una categoría en el menú de abajo:</i>"
         ),
-        "panel_card": (
-            "🔵 <b>Archivos Panel .sh | Gratis ☑️</b>\n"
-            "━━━━━━━━━━━━━━━━━━\n"
-            "🎥 <b>Guía:</b> Mira el video de arriba para la instalación.\n"
-            "📥 <b>Descarga:</b> Haz clic en el botón de abajo.\n"
-            "━━━━━━━━━━━━━━━━━━\n"
-            "🔗 <b>Enlace:</b>\n{url}"
-        ),
+        "panel_card_no_vid": "🔵 <b>Archivos Panel .sh | Gratis ☑️</b>\n\n📥 Haz clic abajo para descargar:\n{url}",
+        "panel_card_vid": "🔵 <b>Archivos Panel .sh | Gratis ☑️</b>\n\n🎥 Mira el video de arriba y luego haz clic abajo:\n{url}",
         "contact": f"\n\nContáctame en esta cuenta y envíame un mensaje, responderé lo antes posible ✅\nUsuario: {ADMIN_USERNAME}",
         "support_contact": f"\n\nContacta con esta cuenta de soporte para resolver tu problema lo antes posible ✅\nUsuario: {SUPPORT_USERNAME}",
         "payment": (
@@ -467,6 +462,7 @@ TEXTS = {
         "btn_back_ff": "🔙 Volver a Free Fire",
         "btn_back_phone": "🔙 Volver a Soluciones",
         "btn_back_vip": "🔙 Volver a VIP",
+        "btn_back_cat": "🔙 Volver",
         "btn_chat_admin": "💬 Escribir al Admin",
         "btn_chat_support": "💬 Escribir al Soporte",
         "btn_pay_chat": "💬 Contactar para pagar",
@@ -513,14 +509,8 @@ TEXTS = {
             "• आपको हमेशा सर्वश्रेष्ठ देने के लिए लगातार अपडेट होता रहता है।\n\n"
             "👇 <i>नीचे दिए गए मेनू से अपनी श्रेणी चुनें:</i>"
         ),
-        "panel_card": (
-            "🔵 <b>Panel .sh फाइलें | फ्री ☑️</b>\n"
-            "━━━━━━━━━━━━━━━━━━\n"
-            "🎥 <b>गाइड:</b> सेटअप के लिए ऊपर दिया गया वीडियो देखें।\n"
-            "📥 <b>डाउनलोड:</b> नीचे दिए गए बटन पर क्लिक करें।\n"
-            "━━━━━━━━━━━━━━━━━━\n"
-            "🔗 <b>लिंक:</b>\n{url}"
-        ),
+        "panel_card_no_vid": "🔵 <b>Panel .sh फाइलें | फ्री ☑️</b>\n\n📥 डाउनलोड करने के लिए नीचे क्लिक करें:\n{url}",
+        "panel_card_vid": "🔵 <b>Panel .sh फाइलें | फ्री ☑️</b>\n\n🎥 ऊपर वीडियो देखें और फिर नीचे क्लिक करें:\n{url}",
         "contact": f"\n\nइस अकाउंट पर मुझे मैसेज करें, आपको जल्द से जल्द जवाब मिलेगा ✅\nयूज़रनेम: {ADMIN_USERNAME}",
         "support_contact": f"\n\nअपनी समस्या हल करने के लिए इस सपोर्ट अकाउंट पर संपर्क करें ✅\nयूज़रनेम: {SUPPORT_USERNAME}",
         "payment": (
@@ -548,6 +538,7 @@ TEXTS = {
         "btn_back_ff": "🔙 फ्री फायर पर वापस",
         "btn_back_phone": "🔙 समाधान पर वापस",
         "btn_back_vip": "🔙 VIP पर वापस",
+        "btn_back_cat": "🔙 वापस",
         "btn_chat_admin": "💬 एडमिन को सीधा मैसेज करें",
         "btn_chat_support": "💬 सपोर्ट को सीधा मैसेज करें",
         "btn_pay_chat": "💬 भुगतान के लिए संपर्क करें",
@@ -595,7 +586,6 @@ EDITABLE_LABELS = {
 
 
 def render_screen(chat_id: int, text: str, markup: InlineKeyboardMarkup, msg=None, key: str = ""):
-    """عرض موحّد وأنيق: إذا كان هناك فيديو أو صورة، تُرسل مع النص والأزرار في رسالة واحدة."""
     cfg = get_item_cfg(key) if key else {}
     video_id = cfg.get("video", "")
     photo_id = cfg.get("photo", "")
@@ -619,14 +609,21 @@ def render_screen(chat_id: int, text: str, markup: InlineKeyboardMarkup, msg=Non
         return
 
     if msg and msg.content_type == "text":
-        bot.edit_message_text(text, chat_id=chat_id, message_id=msg.message_id, parse_mode="HTML", reply_markup=markup)
+        bot.edit_message_text(
+            text,
+            chat_id=chat_id,
+            message_id=msg.message_id,
+            parse_mode="HTML",
+            reply_markup=markup,
+            disable_web_page_preview=True,
+        )
     else:
         if msg:
             try:
                 bot.delete_message(chat_id, msg.message_id)
             except Exception:
                 pass
-        bot.send_message(chat_id, text, parse_mode="HTML", reply_markup=markup)
+        bot.send_message(chat_id, text, parse_mode="HTML", reply_markup=markup, disable_web_page_preview=True)
 
 
 def is_subscribed(user_id: int) -> bool:
@@ -654,6 +651,8 @@ def main_menu_keyboard(lang: str) -> InlineKeyboardMarkup:
         InlineKeyboardButton(t["btn_vip"], callback_data="menu_vip"),
         InlineKeyboardButton(t["btn_payment"], callback_data="menu_payment"),
     )
+    for cat in bot_data["custom_cats"]:
+        markup.add(InlineKeyboardButton(cat["title"], callback_data=cat["id"]))
     markup.row(
         InlineKeyboardButton(t["btn_channel"], url=CHANNEL_URL),
         InlineKeyboardButton(t["btn_admin"], url=ADMIN_URL),
@@ -683,6 +682,8 @@ def ff_menu_keyboard(lang: str) -> InlineKeyboardMarkup:
     markup = InlineKeyboardMarkup(row_width=1)
     for key, label in t["ff_items"].items():
         markup.add(InlineKeyboardButton(label, callback_data=key))
+    for it in bot_data["cat_items"].get("ff", []):
+        markup.add(InlineKeyboardButton(it["title"], callback_data=it["id"]))
     markup.add(InlineKeyboardButton(t["btn_back_main"], callback_data="back_main"))
     return markup
 
@@ -692,6 +693,8 @@ def phone_menu_keyboard(lang: str) -> InlineKeyboardMarkup:
     markup = InlineKeyboardMarkup(row_width=1)
     for key, label in t["phone_fixes"].items():
         markup.add(InlineKeyboardButton(label, callback_data=key))
+    for it in bot_data["cat_items"].get("phone", []):
+        markup.add(InlineKeyboardButton(it["title"], callback_data=it["id"]))
     markup.add(InlineKeyboardButton(t["btn_back_main"], callback_data="back_main"))
     return markup
 
@@ -704,8 +707,10 @@ def vip_menu_keyboard(lang: str) -> InlineKeyboardMarkup:
         InlineKeyboardButton(t["vip_paid_btn"], callback_data="vip_root_paid"),
         InlineKeyboardButton(t["vip_promo_btn"], callback_data="vip_promo"),
         InlineKeyboardButton(t["vip_channel_btn"], callback_data="vip_channel"),
-        InlineKeyboardButton(t["btn_back_main"], callback_data="back_main"),
     )
+    for it in bot_data["cat_items"].get("vip", []):
+        markup.add(InlineKeyboardButton(it["title"], callback_data=it["id"]))
+    markup.add(InlineKeyboardButton(t["btn_back_main"], callback_data="back_main"))
     return markup
 
 
@@ -718,6 +723,11 @@ def admin_panel_keyboard() -> InlineKeyboardMarkup:
         InlineKeyboardButton("📱 تعديل قسم مشاكل الهاتف", callback_data="admcat_phone"),
         InlineKeyboardButton("✨ تعديل التصنيف المتميز", callback_data="admcat_vip"),
         InlineKeyboardButton("💰 تعديل طرق الدفع", callback_data="admedit_menu_payment"),
+    )
+    for cat in bot_data["custom_cats"]:
+        markup.add(InlineKeyboardButton(f"📁 {cat['title']}", callback_data=f"admcat_{cat['id']}"))
+    markup.add(
+        InlineKeyboardButton("➕ إضافة قسم جديد في القائمة الرئيسية", callback_data="adm_add_cat"),
         InlineKeyboardButton("📢 إذاعة رسالة لكل المستخدمين", callback_data="adm_broadcast"),
         InlineKeyboardButton("📊 إحصائيات البوت", callback_data="adm_stats"),
     )
@@ -733,8 +743,11 @@ def admin_item_options_keyboard(key: str) -> InlineKeyboardMarkup:
         InlineKeyboardButton("🔗 إضافة / تغيير رابط الزر", callback_data=f"admact_url|{key}"),
         InlineKeyboardButton("🗑️ حذف الصورة والفيديو", callback_data=f"admact_clearmedia|{key}"),
         InlineKeyboardButton("🔄 استرجاع النص الافتراضي", callback_data=f"admact_cleartext|{key}"),
-        InlineKeyboardButton("🔙 رجوع للوحة الأدمن", callback_data="adm_home"),
     )
+    cat_id, _ = find_custom_item(key)
+    if cat_id:
+        markup.add(InlineKeyboardButton("❌ حذف هذا الزر نهائياً", callback_data=f"admact_delitem|{key}"))
+    markup.add(InlineKeyboardButton("🔙 رجوع للوحة الأدمن", callback_data="adm_home"))
     return markup
 
 
@@ -745,7 +758,11 @@ def get_ff_item_data(lang: str, item_key: str):
 
     if item_key == "item_panel":
         url = cfg.get("url") or bot_data["panel_sh_url"]
-        text = cfg.get("text") or t["panel_card"].format(url=url)
+        if cfg.get("text"):
+            text = cfg["text"]
+        else:
+            template = t["panel_card_vid"] if cfg.get("video") else t["panel_card_no_vid"]
+            text = template.format(url=url)
         markup.add(
             InlineKeyboardButton(t["btn_download_sh"], url=url),
             InlineKeyboardButton(t["btn_back_ff"], callback_data="menu_ff"),
@@ -849,21 +866,13 @@ def handle_admin_media(message):
     if state and state["action"] == "video" and message.video:
         admin_states.pop(user_id, None)
         set_item_field(state["key"], "video", message.video.file_id)
-        bot.reply_to(
-            message,
-            f"✅ تم حفظ الفيديو لقسم <b>{EDITABLE_LABELS.get(state['key'], state['key'])}</b> بنجاح!",
-            parse_mode="HTML",
-        )
+        bot.reply_to(message, f"✅ تم حفظ الفيديو لقسم <b>{get_item_label(state['key'])}</b> بنجاح!", parse_mode="HTML")
         return
 
     if state and state["action"] == "photo" and message.photo:
         admin_states.pop(user_id, None)
         set_item_field(state["key"], "photo", message.photo[-1].file_id)
-        bot.reply_to(
-            message,
-            f"✅ تم حفظ الصورة لقسم <b>{EDITABLE_LABELS.get(state['key'], state['key'])}</b> بنجاح!",
-            parse_mode="HTML",
-        )
+        bot.reply_to(message, f"✅ تم حفظ الصورة لقسم <b>{get_item_label(state['key'])}</b> بنجاح!", parse_mode="HTML")
         return
 
     if message.video:
@@ -889,12 +898,27 @@ def handle_admin_text_input(message):
         ff_unlocked_users.clear()
         save_data(bot_data)
         bot.reply_to(message, f"✅ تم تغيير كود زيت فري فاير إلى: <code>{text}</code>", parse_mode="HTML")
+    elif action == "add_cat":
+        cat_id = f"ccat_{int(time.time() * 1000)}"
+        bot_data["custom_cats"].append({"id": cat_id, "title": text})
+        save_data(bot_data)
+        bot.reply_to(message, f"✅ تم إضافة القسم الجديد <b>{text}</b> في القائمة الرئيسية!", parse_mode="HTML")
+    elif action == "add_item":
+        item_id = f"citem_{int(time.time() * 1000)}"
+        bot_data["cat_items"].setdefault(key, []).append({"id": item_id, "title": text})
+        save_data(bot_data)
+        bot.send_message(
+            message.chat.id,
+            f"✅ تم إضافة الزر <b>{text}</b>! يمكنك الآن تعبئته بالنص والصورة والفيديو والرابط:",
+            parse_mode="HTML",
+            reply_markup=admin_item_options_keyboard(item_id),
+        )
     elif action == "text":
         set_item_field(key, "text", text)
-        bot.reply_to(message, f"✅ تم تحديث نص <b>{EDITABLE_LABELS.get(key, key)}</b> بنجاح!", parse_mode="HTML")
+        bot.reply_to(message, f"✅ تم تحديث نص <b>{get_item_label(key)}</b> بنجاح!", parse_mode="HTML")
     elif action == "url":
         set_item_field(key, "url", text)
-        bot.reply_to(message, f"✅ تم تحديث رابط <b>{EDITABLE_LABELS.get(key, key)}</b> بنجاح!", parse_mode="HTML")
+        bot.reply_to(message, f"✅ تم تحديث رابط <b>{get_item_label(key)}</b> بنجاح!", parse_mode="HTML")
     elif action == "broadcast":
         sent = 0
         for uid in bot_data["users"]:
@@ -935,7 +959,7 @@ def handle_callbacks(call):
     t = TEXTS[lang]
 
     # لوحة الأدمن
-    if call.data.startswith(("adm_", "admcat_", "admedit_", "admact_")):
+    if call.data.startswith(("adm_", "admcat_", "admedit_", "admact_", "admadd_", "admdelcat_")):
         if not is_admin(call.from_user):
             bot.answer_callback_query(call.id, "⛔ للأدمن فقط", show_alert=True)
             return
@@ -958,6 +982,13 @@ def handle_callbacks(call):
             bot.edit_message_text("🔑 أرسل الكود الجديد لقسم زيت فري فاير:", chat_id=call.message.chat.id, message_id=call.message.message_id, reply_markup=markup)
             return
 
+        if call.data == "adm_add_cat":
+            admin_states[user_id] = {"action": "add_cat", "key": ""}
+            markup = InlineKeyboardMarkup()
+            markup.add(InlineKeyboardButton("❌ إلغاء", callback_data="adm_home"))
+            bot.edit_message_text("➕ أرسل اسم القسم الجديد الذي سيظهر في القائمة الرئيسية:", chat_id=call.message.chat.id, message_id=call.message.message_id, reply_markup=markup)
+            return
+
         if call.data == "adm_broadcast":
             admin_states[user_id] = {"action": "broadcast", "key": ""}
             markup = InlineKeyboardMarkup()
@@ -969,11 +1000,34 @@ def handle_callbacks(call):
             markup = InlineKeyboardMarkup()
             markup.add(InlineKeyboardButton("🔙 رجوع", callback_data="adm_home"))
             bot.edit_message_text(
-                f"📊 <b>إحصائيات البوت:</b>\n\n👥 عدد المستخدمين: <b>{len(bot_data['users'])}</b>\n🔑 الكود الحالي: <code>{bot_data['ff_code']}</code>",
+                f"📊 <b>إحصائيات البوت:</b>\n\n👥 عدد المستخدمين: <b>{len(bot_data['users'])}</b>\n🔑 الكود الحالي: <code>{bot_data['ff_code']}</code>\n📁 الأقسام المضافة: <b>{len(bot_data['custom_cats'])}</b>",
                 chat_id=call.message.chat.id,
                 message_id=call.message.message_id,
                 parse_mode="HTML",
                 reply_markup=markup,
+            )
+            return
+
+        if call.data.startswith("admadd_"):
+            cat_id = call.data.replace("admadd_", "")
+            admin_states[user_id] = {"action": "add_item", "key": cat_id}
+            markup = InlineKeyboardMarkup()
+            markup.add(InlineKeyboardButton("❌ إلغاء", callback_data=f"admcat_{cat_id}"))
+            bot.edit_message_text("➕ أرسل اسم الزر / المنتج الجديد:", chat_id=call.message.chat.id, message_id=call.message.message_id, reply_markup=markup)
+            return
+
+        if call.data.startswith("admdelcat_"):
+            cat_id = call.data.replace("admdelcat_", "")
+            bot_data["custom_cats"] = [c for c in bot_data["custom_cats"] if c["id"] != cat_id]
+            bot_data["cat_items"].pop(cat_id, None)
+            save_data(bot_data)
+            bot.answer_callback_query(call.id, "🗑️ تم حذف القسم ✅")
+            bot.edit_message_text(
+                "⚙️ <b>لوحة تحكم الأدمن - MILANO VIP</b>",
+                chat_id=call.message.chat.id,
+                message_id=call.message.message_id,
+                parse_mode="HTML",
+                reply_markup=admin_panel_keyboard(),
             )
             return
 
@@ -987,15 +1041,20 @@ def handle_callbacks(call):
             markup = InlineKeyboardMarkup(row_width=1)
             for k in groups.get(cat, []):
                 markup.add(InlineKeyboardButton(EDITABLE_LABELS[k], callback_data=f"admedit_{k}"))
+            for it in bot_data["cat_items"].get(cat, []):
+                markup.add(InlineKeyboardButton(f"✨ {it['title']}", callback_data=f"admedit_{it['id']}"))
+            markup.add(InlineKeyboardButton("➕ إضافة زر / منتج جديد هنا", callback_data=f"admadd_{cat}"))
+            if cat.startswith("ccat_"):
+                markup.add(InlineKeyboardButton("🗑️ حذف هذا القسم بالكامل", callback_data=f"admdelcat_{cat}"))
             markup.add(InlineKeyboardButton("🔙 رجوع", callback_data="adm_home"))
-            bot.edit_message_text("اختر العنصر الذي تريد تعديله:", chat_id=call.message.chat.id, message_id=call.message.message_id, reply_markup=markup)
+            bot.edit_message_text("اختر العنصر لتعديله أو أضف زراً جديداً:", chat_id=call.message.chat.id, message_id=call.message.message_id, reply_markup=markup)
             return
 
         if call.data.startswith("admedit_"):
             key = call.data.replace("admedit_", "")
             cfg = get_item_cfg(key)
             status = (
-                f"⚙️ <b>تعديل: {EDITABLE_LABELS.get(key, key)}</b>\n\n"
+                f"⚙️ <b>تعديل: {get_item_label(key)}</b>\n\n"
                 f"📝 نص مخصص: {'✅' if cfg.get('text') else 'افتراضي'}\n"
                 f"🖼️ صورة: {'✅' if cfg.get('photo') else '❌'}\n"
                 f"🎥 فيديو: {'✅' if cfg.get('video') else '❌'}\n"
@@ -1010,12 +1069,20 @@ def handle_callbacks(call):
                 set_item_field(key, "photo", "")
                 set_item_field(key, "video", "")
                 bot.answer_callback_query(call.id, "🗑️ تم حذف الصورة والفيديو ✅")
-                bot.edit_message_reply_markup(call.message.chat.id, call.message.message_id, reply_markup=admin_item_options_keyboard(key))
                 return
             if action == "cleartext":
                 set_item_field(key, "text", "")
                 set_item_field(key, "url", "")
                 bot.answer_callback_query(call.id, "🔄 تم استرجاع النص والرابط الافتراضي ✅")
+                return
+            if action == "delitem":
+                cat_id, _ = find_custom_item(key)
+                if cat_id:
+                    bot_data["cat_items"][cat_id] = [i for i in bot_data["cat_items"][cat_id] if i["id"] != key]
+                    bot_data["items"].pop(key, None)
+                    save_data(bot_data)
+                bot.answer_callback_query(call.id, "❌ تم حذف الزر ✅")
+                bot.edit_message_text("⚙️ <b>لوحة تحكم الأدمن</b>", chat_id=call.message.chat.id, message_id=call.message.message_id, parse_mode="HTML", reply_markup=admin_panel_keyboard())
                 return
 
             prompts = {
@@ -1091,6 +1158,29 @@ def handle_callbacks(call):
         cfg = get_item_cfg("welcome")
         text = cfg.get("text") or t["welcome"]
         render_screen(call.message.chat.id, text, main_menu_keyboard(lang), call.message, key="welcome")
+    elif call.data.startswith("ccat_"):
+        cat = next((c for c in bot_data["custom_cats"] if c["id"] == call.data), None)
+        if not cat:
+            return
+        markup = InlineKeyboardMarkup(row_width=1)
+        for it in bot_data["cat_items"].get(call.data, []):
+            markup.add(InlineKeyboardButton(it["title"], callback_data=it["id"]))
+        markup.add(InlineKeyboardButton(t["btn_back_main"], callback_data="back_main"))
+        render_screen(call.message.chat.id, f"<b>{cat['title']}</b>", markup, call.message)
+    elif call.data.startswith("citem_"):
+        cat_id, it = find_custom_item(call.data)
+        if not it:
+            return
+        cfg = get_item_cfg(call.data)
+        text = cfg.get("text") or (f"<b>{it['title']}</b>" + t["contact"])
+        markup = InlineKeyboardMarkup(row_width=1)
+        if cfg.get("url"):
+            markup.add(InlineKeyboardButton("🔗 فتح الرابط", url=cfg["url"]))
+        markup.add(InlineKeyboardButton(t["btn_chat_admin"], url=ADMIN_URL))
+        back_cb = f"menu_{cat_id}" if cat_id in ("ff", "phone", "vip") else cat_id
+        markup.add(InlineKeyboardButton(t["btn_back_cat"], callback_data=back_cb))
+        markup.add(InlineKeyboardButton(t["btn_back_main"], callback_data="back_main"))
+        render_screen(call.message.chat.id, text, markup, call.message, key=call.data)
     elif call.data in t["ff_items"]:
         if user_id not in ff_unlocked_users:
             waiting_for_ff_code[user_id] = call.data
