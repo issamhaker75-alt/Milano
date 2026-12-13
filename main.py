@@ -419,4 +419,4 @@ def send_welcome(chat_id, user_id, msg_id=None):
         bot.send_photo(chat_id, cfg["photo"], caption=text[:1024], reply_markup=markup)
     elif os.path.exists(START_IMAGE):
         try:
-      with open(START_IMAGE, "rb") as img:
+        with open(START_IMAGE, "rb") as img:
