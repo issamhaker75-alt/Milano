@@ -12,11 +12,10 @@ ADMIN_USERNAME = "Milanovcx"
 ADMIN_URL = "https://t.me/Milanovcx"
 SUPPORT_USERNAME = "kamatchou_officiel"
 SUPPORT_URL = "https://t.me/kamatchou_officiel"
-ADMIN_ID = 0  # اختياري: يمكنك وضع رقم الآيدي الخاص بك هنا أو تركه 0 (التحقق يتم باليوزرنيم أيضاً)
+ADMIN_ID = 0
 
 ROOT_GUIDE_URL = "https://t.me/c/6075281616/3"
 FREE_SH_URL = "https://www.mediafire.com/file/eccdxi0rhldiwfq/renaneoncute_%25281%2529.sh/file"
-START_IMAGE = "start.png"
 DATA_FILE = "bot_data.json"
 
 bot = telebot.TeleBot(BOT_TOKEN, parse_mode="HTML")
@@ -34,10 +33,10 @@ def load_data():
         try:
             with open(DATA_FILE, "r", encoding="utf-8") as f:
                 data = json.load(f)
-                for k, v in default_data.items():
-                    if k not in data:
-                        data[k] = v
-                return data
+            for k, v in default_data.items():
+                if k not in data:
+                    data[k] = v
+            return data
         except Exception:
             pass
     return default_data
@@ -50,11 +49,11 @@ def save_data():
         pass
 
 bot_data = load_data()
-admin_states = {}   # {user_id: {"action": ..., "target": ...}}
-code_states = {}    # {user_id: cat_id}
-unlocked_cats = {}  # {user_id: set(cat_id)}
+admin_states = {}
+code_states = {}
+unlocked_cats = {}
 
-# ================= النصوص واللغات =================
+# ================= اللغات والنصوص =================
 LANG_NAMES = {
     "dz": "🇩🇿 الدارجة الجزائرية",
     "ar": "🇸🇦 العربية الفصحى",
@@ -338,7 +337,7 @@ def get_all_items_for_cat(cat_id):
             items.append((cid, cdata.get("title", "عنصر"), True))
     return items
 
-# ================= العرض الموحد للشاشات والوسائط =================
+# ================= العرض الموحد للشاشات =================
 def render_screen(chat_id, msg_id, text, markup, photo=None, video=None):
     try:
         if video:
@@ -415,8 +414,41 @@ def send_welcome(chat_id, user_id, msg_id=None):
     markup = main_menu_markup(user_id)
     if cfg.get("video"):
         bot.send_video(chat_id, cfg["video"], caption=text[:1024], reply_markup=markup)
-    elif cfg.get("photo"):
+        return
+    if cfg.get("photo"):
         bot.send_photo(chat_id, cfg["photo"], caption=text[:1024], reply_markup=markup)
-    elif os.path.exists(START_IMAGE):
-        try:
-        with open(START_IMAGE, "rb") as img:
+        return
+    bot.send_message(chat_id, text, reply_markup=markup, disable_web_page_preview=True)
+
+def show_category(chat_id, user_id, msg_id, cat_id):
+    m = types.InlineKeyboardMarkup(row_width=1)
+    items = get_all_items_for_cat(cat_id)
+    for item_id, title, is_custom in items:
+        cb = f"citem_{item_id}" if is_custom else item_id
+        m.add(types.InlineKeyboardButton(title, callback_data=cb))
+    m.add(types.InlineKeyboardButton(t(user_id, "back_main"), callback_data="main_menu"))
+    render_screen(chat_id, msg_id, t(user_id, "choose_item"), m)
+
+def show_item_detail(chat_id, user_id, msg_id, item_id, is_custom=False):
+    if is_custom:
+        cdata = bot_data.get("custom_items", {}).get(item_id)
+        if not cdata:
+            return
+        cat_id = cdata.get("cat_id", "ff")
+        title = cdata.get("title", "")
+        text = cdata.get("text") or f"📌 <b>{title}</b>\n\n📩 للمزيد من التفاصيل تواصل مع الأدمن:"
+        photo = cdata.get("photo")
+        video = cdata.get("video")
+        url = cdata.get("url")
+        url_text = "🔗 فتح الرابط"
+        contact = "admin"
+    else:
+        cat_id, base = find_builtin_item(item_id)
+        if not base:
+            return
+        cfg = get_item_cfg(item_id)
+        photo = cfg.get("photo")
+        video = cfg.get("video")
+        url = cfg.get("url") or base.get("url")
+        url_text = base.get("url_text", "🔗 فتح الرابط")
+        contact = base.get("c
