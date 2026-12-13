@@ -420,4 +420,4 @@ def send_welcome(chat_id, user_id, msg_id=None):
     elif os.path.exists(START_IMAGE):
         try:
             with open(START_IMAGE, "rb") as img:
-                
+
