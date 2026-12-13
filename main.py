@@ -382,4 +382,246 @@ def show_admin_item(chat_id, msg_id, item_id, is_custom=False):
     m.add(types.InlineKeyboardButton("📝 نص", callback_data=f"admact_text|{k}|{item_id}"), types.InlineKeyboardButton("🖼️ صورة", callback_data=f"admact_photo|{k}|{item_id}"))
     m.add(types.InlineKeyboardButton("🎥 فيديو", callback_data=f"admact_video|{k}|{item_id}"), types.InlineKeyboardButton("🔗 رابط", callback_data=f"admact_url|{k}|{item_id}"))
     m.add(types.InlineKeyboardButton("🧹 مسح الوسائط", callback_data=f"admact_clearmedia|{k}|{item_id}"), types.InlineKeyboardButton("♻️ افتراضي", callback_data=f"admact_reset|{k}|{item_id}"))
-    if is_cus
+    if is_custom:
+        m.add(types.InlineKeyboardButton("🗑️ حذف العنصر", callback_data=f"admact_delitem|{item_id}"))
+    m.add(types.InlineKeyboardButton("🔙 رجوع", callback_data="adm_home"))
+    render_screen(chat_id, msg_id, f"🛠️ <b>تعديل:</b> <code>{item_id}</code>", m)
+
+# ================= الأوامر والأزرار =================
+@bot.message_handler(commands=["start"])
+def handle_start(message):
+    u = message.from_user
+    track_user(u)
+    admin_states.pop(u.id, None)
+    code_states.pop(u.id, None)
+    if not is_subscribed(u.id):
+        m = types.InlineKeyboardMarkup()
+        m.add(types.InlineKeyboardButton(t(u.id, "sub_btn"), url=CHANNEL_URL))
+        m.add(types.InlineKeyboardButton(t(u.id, "check_sub"), callback_data="check_sub"))
+        bot.send_message(message.chat.id, t(u.id, "sub_req"), reply_markup=m)
+        return
+    bot.send_message(message.chat.id, "🌐 <b>Choose your language / اختر لغتك:</b>", reply_markup=lang_markup(True))
+
+@bot.message_handler(commands=["admin"])
+def handle_admin(message):
+    if not is_admin(message.from_user):
+        bot.reply_to(message, "⛔ للأدمن فقط.")
+        return
+    admin_states.pop(message.from_user.id, None)
+    bot.send_message(message.chat.id, "👑 <b>لوحة الأدمن - MILANO VIP</b>", reply_markup=admin_main_markup())
+
+@bot.callback_query_handler(func=lambda call: True)
+def handle_callbacks(call):
+    u, cid, mid, d = call.from_user, call.message.chat.id, call.message.message_id, call.data
+    track_user(u)
+
+    if d == "check_sub":
+        if is_subscribed(u.id):
+            bot.answer_callback_query(call.id, "✅")
+            render(cid, mid, "🌐 <b>Choose your language / اختر لغتك:</b>", lang_markup(True)) if False else render_screen(cid, mid, "🌐 <b>Choose your language / اختر لغتك:</b>", lang_markup(True))
+        else:
+            bot.answer_callback_query(call.id, t(u.id, "not_sub"), show_alert=True)
+        return
+
+    if not is_subscribed(u.id):
+        bot.answer_callback_query(call.id, t(u.id, "not_sub"), show_alert=True)
+        return
+
+    if d.startswith("init_lang_") or d.startswith("set_lang_"):
+        bot_data["user_langs"][str(u.id)] = d.split("_")[-1]
+        save_data()
+        bot.answer_callback_query(call.id, "✅")
+        send_welcome(cid, u.id, mid)
+        return
+
+    if d == "open_lang":
+        render_screen(cid, mid, t(u.id, "choose_lang"), lang_markup(False))
+        return
+
+    if d == "main_menu":
+        code_states.pop(u.id, None)
+        render_screen(cid, mid, t(u.id, "welcome"), main_menu_markup(u.id))
+        return
+
+    if d in ["menu_ff", "menu_phone", "menu_vip"]:
+        show_category(cid, u.id, mid, d.replace("menu_", ""))
+        return
+
+    if d == "menu_payment":
+        cfg = bot_data["items"].get("payment", {})
+        m = types.InlineKeyboardMarkup(row_width=1)
+        m.add(types.InlineKeyboardButton(t(u.id, "contact_admin"), url=ADMIN_URL), types.InlineKeyboardButton(t(u.id, "back_main"), callback_data="main_menu"))
+        render_screen(cid, mid, cfg.get("text") or DEFAULT_PAY, m, cfg.get("photo"), cfg.get("video"))
+        return
+
+    if d.startswith("ccat_"):
+        cat_id = d.replace("ccat_", "")
+        cinfo = bot_data["custom_cats"].get(cat_id)
+        if not cinfo:
+            return
+        if cinfo.get("code") and cat_id not in unlocked_cats.get(u.id, set()):
+            code_states[u.id] = cat_id
+            m = types.InlineKeyboardMarkup(row_width=1)
+            m.add(types.InlineKeyboardButton(t(u.id, "contact_admin"), url=ADMIN_URL), types.InlineKeyboardButton(t(u.id, "back_main"), callback_data="main_menu"))
+            render_screen(cid, mid, t(u.id, "enter_cat_code"), m)
+            return
+        show_category(cid, u.id, mid, cat_id)
+        return
+
+    if find_builtin_item(d)[0]:
+        show_item_detail(cid, u.id, mid, d, False)
+        return
+
+    if d.startswith("citem_"):
+        iid = d.replace("citem_", "")
+        cdata = bot_data["custom_items"].get(iid)
+        if not cdata:
+            return
+        cat_id = cdata.get("cat_id")
+        if bot_data["custom_cats"].get(cat_id, {}).get("code") and cat_id not in unlocked_cats.get(u.id, set()):
+            code_states[u.id] = cat_id
+            m = types.InlineKeyboardMarkup(row_width=1)
+            m.add(types.InlineKeyboardButton(t(u.id, "contact_admin"), url=ADMIN_URL), types.InlineKeyboardButton(t(u.id, "back_main"), callback_data="main_menu"))
+            render_screen(cid, mid, t(u.id, "enter_cat_code"), m)
+            return
+        show_item_detail(cid, u.id, mid, iid, True)
+        return
+
+    if d.startswith("adm") and not is_admin(u):
+        bot.answer_callback_query(call.id, "⛔ للأدمن فقط", show_alert=True)
+        return
+
+    if d == "adm_home":
+        admin_states.pop(u.id, None)
+        render_screen(cid, mid, "👑 <b>لوحة الأدمن - MILANO VIP</b>", admin_main_markup())
+    elif d == "adm_stats":
+        bot.answer_callback_query(call.id, f"👥 المستخدمين: {len(bot_data['users'])}\n📂 الأقسام المخصصة: {len(bot_data['custom_cats'])}", show_alert=True)
+    elif d == "adm_broadcast":
+        admin_states[u.id] = {"action": "broadcast"}
+        bot.send_message(cid, "📢 أرسل رسالة الإذاعة:")
+    elif d == "adm_add_cat":
+        admin_states[u.id] = {"action": "add_cat"}
+        bot.send_message(cid, "📂 أرسل اسم القسم الجديد:")
+    elif d.startswith("admcat_"):
+        show_admin_cat(cid, mid, d.replace("admcat_", ""), False)
+    elif d.startswith("admccat_"):
+        show_admin_cat(cid, mid, d.replace("admccat_", ""), True)
+    elif d.startswith("admadd_"):
+        admin_states[u.id] = {"action": "add_item", "target": d.replace("admadd_", "")}
+        bot.send_message(cid, "➕ أرسل اسم العنصر الجديد:")
+    elif d.startswith("admcatcode_"):
+        admin_states[u.id] = {"action": "set_cat_code", "target": d.replace("admcatcode_", "")}
+        bot.send_message(cid, "🔒 أرسل كود القسم الجديد:")
+    elif d.startswith("admcatnocode_"):
+        cat_id = d.replace("admcatnocode_", "")
+        bot_data["custom_cats"].get(cat_id, {}).pop("code", None)
+        save_data()
+        bot.answer_callback_query(call.id, "🔓 تم إزالة الكود")
+        show_admin_cat(cid, mid, cat_id, True)
+    elif d.startswith("admdelcat_"):
+        cat_id = d.replace("admdelcat_", "")
+        bot_data["custom_cats"].pop(cat_id, None)
+        for k in [k for k, v in bot_data["custom_items"].items() if v.get("cat_id") == cat_id]:
+            bot_data["custom_items"].pop(k, None)
+        save_data()
+        bot.answer_callback_query(call.id, "🗑️ تم حذف القسم")
+        render_screen(cid, mid, "👑 <b>لوحة الأدمن - MILANO VIP</b>", admin_main_markup())
+    elif d.startswith("admedit_"):
+        show_admin_item(cid, mid, d.replace("admedit_", ""), False)
+    elif d.startswith("admcitem_"):
+        show_admin_item(cid, mid, d.replace("admcitem_", ""), True)
+    elif d.startswith("admact_"):
+        p = d.split("|")
+        act = p[0].replace("admact_", "")
+        if act == "delitem":
+            bot_data["custom_items"].pop(p[1], None)
+            save_data()
+            bot.answer_callback_query(call.id, "🗑️ تم الحذف")
+            render_screen(cid, mid, "👑 <b>لوحة الأدمن - MILANO VIP</b>", admin_main_markup())
+            return
+        cust, iid = (p[1] == "c"), p[2]
+        store = bot_data["custom_items"] if cust else bot_data["items"]
+        if act == "clearmedia":
+            store.get(iid, {}).pop("photo", None)
+            store.get(iid, {}).pop("video", None)
+            save_data()
+            bot.answer_callback_query(call.id, "🧹 تم مسح الوسائط")
+            return
+        if act == "reset":
+            if not cust:
+                bot_data["items"].pop(iid, None)
+                save_data()
+            bot.answer_callback_query(call.id, "♻️ تم الاستعادة")
+            return
+        admin_states[u.id] = {"action": f"edit_{act}", "target": iid, "cust": cust}
+        prompts = {"text": "📝 أرسل النص الجديد:", "photo": "🖼️ أرسل الصورة:", "video": "🎥 أرسل الفيديو:", "url": "🔗 أرسل الرابط:"}
+        bot.send_message(cid, prompts.get(act, "أرسل القيمة:"))
+
+@bot.message_handler(content_types=["text", "photo", "video"])
+def handle_inputs(message):
+    u, cid = message.from_user, message.chat.id
+    track_user(u)
+
+    if is_admin(u) and u.id in admin_states:
+        st = admin_states.pop(u.id)
+        act, target, cust = st["action"], st.get("target"), st.get("cust", False)
+        if act == "broadcast" and message.text:
+            s = 0
+            for uid in list(bot_data["users"]):
+                try:
+                    bot.send_message(uid, message.text)
+                    s += 1
+                except Exception:
+                    pass
+            bot.reply_to(message, f"✅ تم الإرسال إلى {s} مستخدم.")
+            return
+        if act == "add_cat" and message.text:
+            bot_data["custom_cats"][f"c{int(time.time())}"] = {"title": message.text.strip()}
+            save_data()
+            bot.reply_to(message, "✅ تمت إضافة القسم!", reply_markup=admin_main_markup())
+            return
+        if act == "add_item" and message.text:
+            bot_data["custom_items"][f"i{int(time.time())}"] = {"cat_id": target, "title": message.text.strip()}
+            save_data()
+            bot.reply_to(message, "✅ تمت إضافة العنصر!", reply_markup=admin_main_markup())
+            return
+        if act == "set_cat_code" and message.text:
+            if target in bot_data["custom_cats"]:
+                bot_data["custom_cats"][target]["code"] = message.text.strip()
+                save_data()
+            bot.reply_to(message, "🔒 تم حفظ الكود!", reply_markup=admin_main_markup())
+            return
+        store = (bot_data["custom_items"] if cust else bot_data["items"]).setdefault(target, {})
+        if act == "edit_text" and message.text:
+            store["text"] = message.text
+        elif act == "edit_url" and message.text:
+            store["url"] = message.text.strip()
+        elif act == "edit_photo" and message.photo:
+            store["photo"] = message.photo[-1].file_id
+            store.pop("video", None)
+        elif act == "edit_video" and message.video:
+            store["video"] = message.video.file_id
+            store.pop("photo", None)
+        else:
+            bot.reply_to(message, "⚠️ نوع الرسالة غير صحيح.")
+            return
+        save_data()
+        bot.reply_to(message, "✅ تم الحفظ بنجاح!", reply_markup=admin_main_markup())
+        return
+
+    if u.id in code_states and message.text:
+        cat_id = code_states[u.id]
+        if message.text.strip() == bot_data["custom_cats"].get(cat_id, {}).get("code"):
+            unlocked_cats.setdefault(u.id, set()).add(cat_id)
+            code_states.pop(u.id, None)
+            bot.send_message(cid, t(u.id, "code_ok"))
+            show_category(cid, u.id, None, cat_id)
+        else:
+            bot.send_message(cid, t(u.id, "wrong_code"))
+        return
+
+    if is_admin(u) and (message.photo or message.video):
+        fid = message.photo[-1].file_id if message.photo else message.video.file_id
+        bot.reply_to(message, f"<code>{fid}</code>\n\n💡 لإضافته لزر، افتح /admin واختر الزر أولاً.")
+
+bot.infinity_polling(skip_pending=True)
