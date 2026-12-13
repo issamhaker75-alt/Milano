@@ -421,3 +421,4 @@ def send_welcome(chat_id, user_id, msg_id=None):
         try:
             with open(START_IMAGE, "rb") as img:
 
+                
